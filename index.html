@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Vermächtnis des Professor Eulenberg – Escape Room Exponentialfunktionen</title>
+<style>
+:root{--gold:#d8b46a;--gold2:#a8843e;--ink:#ebe4d0;--dim:#a39c8b;--cyan:#7fd6ff;--red:#e0605a;--green:#6fe0a0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);
+  background:radial-gradient(ellipse at 50% 30%,#141a2e 0%,#080a12 55%,#030306 100%);
+  font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;font-size:17px}
+sup{font-size:.72em;line-height:0}
+#bg{position:fixed;inset:0;z-index:2;pointer-events:none}
+.fog{position:fixed;inset:-30%;z-index:1;pointer-events:none;opacity:.45;
+  background:radial-gradient(ellipse at 30% 60%,rgba(120,150,200,.16),transparent 45%),radial-gradient(ellipse at 75% 40%,rgba(160,110,220,.12),transparent 40%);
+  animation:drift 70s ease-in-out infinite alternate}
+.fog.f2{animation-duration:95s;animation-direction:alternate-reverse;opacity:.35}
+@keyframes drift{from{transform:translate(-6%,-3%) rotate(0deg)}to{transform:translate(6%,4%) rotate(8deg)}}
+.vignette{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7) 100%)}
+.screen{position:fixed;inset:0;z-index:10;display:none}
+.screen.active{display:flex}
+h1,h2,h3{font-weight:normal;letter-spacing:.06em;margin:.2em 0}
+.btn{font-family:inherit;font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);cursor:pointer;
+  padding:.75em 1.6em;border:1px solid var(--gold2);border-radius:3px;background:linear-gradient(#2a2215,#120d07);
+  box-shadow:0 0 18px rgba(216,180,106,.12),inset 0 0 12px rgba(0,0,0,.6);transition:all .25s}
+.btn:hover{color:#fff2cc;box-shadow:0 0 28px rgba(216,180,106,.35),inset 0 0 12px rgba(0,0,0,.6);border-color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--dim);border-color:rgba(216,180,106,.3)}
+.btn.ghost:hover{color:var(--gold)}
+.btn.big{font-size:1.15rem;padding:.95em 2.2em}
+.btn:disabled{opacity:.35;cursor:default}
+.link{background:none;border:none;color:rgba(163,156,139,.55);font-family:inherit;font-size:.82rem;cursor:pointer;text-decoration:underline;margin-top:1.2rem}
+.link:hover{color:var(--gold)}
+
+/* Start */
+#start{align-items:center;justify-content:center;overflow:auto}
+.start-box{max-width:760px;text-align:center;padding:2rem;margin:auto}
+.sigil{font-size:5rem;font-style:italic;color:#bff3ff;text-shadow:0 0 20px #7fd6ff,0 0 60px #2a6d9a;animation:float 5s ease-in-out infinite;line-height:1}
+@keyframes float{50%{transform:translateY(-10px)}}
+.title{font-size:clamp(2rem,4.4vw,3.4rem);color:#ecdcb0;text-shadow:0 0 22px rgba(255,210,140,.45),0 0 60px rgba(127,214,255,.25);line-height:1.15}
+.title span{display:block;font-size:.55em;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.sub{color:var(--dim);font-style:italic;margin:.6rem 0 1.6rem}
+.settings{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;justify-content:center;margin:1.2rem 0 1.8rem;padding:1.1rem;border:1px solid rgba(216,180,106,.2);background:rgba(10,12,20,.6);border-radius:6px}
+.settings label{display:flex;align-items:center;gap:.5rem;color:var(--dim)}
+.settings input[type=text],.settings select{font-family:inherit;font-size:1rem;background:#0b0d16;color:var(--ink);border:1px solid rgba(216,180,106,.35);padding:.4em .6em;border-radius:3px}
+.settings input[type=checkbox]{accent-color:#d8b46a;width:18px;height:18px}
+.note{color:var(--dim);font-size:.88rem;line-height:1.5;margin-top:1.6rem}
+
+/* Intro */
+#intro{background:#000;overflow:hidden}
+#intro-scene{position:absolute;inset:0}
+#intro-scene svg{width:100%;height:100%;display:block;animation:kenburns 70s ease-out forwards}
+@keyframes kenburns{from{transform:scale(1.18) translateY(2%)}to{transform:scale(1) translateY(0)}}
+.intro-title{position:absolute;top:7%;left:0;right:0;text-align:center;opacity:0;transition:opacity 5s;pointer-events:none}
+.intro-title.show{opacity:1}
+.intro-enter{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 2s}
+.intro-enter.show{opacity:1;pointer-events:auto;animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 40px rgba(216,180,106,.5),inset 0 0 12px rgba(0,0,0,.6)}}
+.skip{position:absolute;right:1.5rem;bottom:1.5rem;font-size:.8rem;padding:.5em 1em;z-index:3}
+.flash{position:absolute;inset:0;background:#d4e4ff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.flash.on{animation:flash 1.3s}
+@keyframes flash{0%{opacity:0}4%{opacity:.6}9%{opacity:.08}15%{opacity:.45}35%,100%{opacity:0}}
+
+/* Game */
+#game{flex-direction:column}
+#hdr{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.45rem 1.2rem;
+  background:linear-gradient(rgba(8,10,18,.96),rgba(8,10,18,.75));border-bottom:1px solid rgba(216,180,106,.2);flex-wrap:wrap;position:relative;z-index:20}
+.h-left{display:flex;flex-direction:column}
+.h-title{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem}
+#h-team{color:var(--ink);font-style:italic}
+.h-frags{display:flex;gap:.45rem}
+.h-frags span{width:34px;height:42px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;
+  clip-path:polygon(50% 0,100% 25%,90% 100%,10% 100%,0 25%);background:#141826;color:#39405a}
+.h-frags span.got{background:linear-gradient(160deg,#e8fbff,#7fd6ff 50%,#2a5d8a);color:#08121e;font-weight:bold;filter:drop-shadow(0 0 6px #7fd6ff)}
+.h-right{display:flex;align-items:center;gap:.6rem}
+.h-candle{display:flex;align-items:center;gap:.4rem;margin-right:.6rem}
+.h-candle svg{width:26px;height:52px}
+#h-time{font-size:1.5rem;letter-spacing:.06em;color:#ffe2a8;font-variant-numeric:tabular-nums}
+#h-time.low{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.h-small{font-size:.75rem;color:var(--dim)}
+.hbtn{font-family:inherit;background:rgba(20,22,34,.8);color:var(--dim);border:1px solid rgba(216,180,106,.25);border-radius:3px;padding:.35em .7em;cursor:pointer;font-size:.85rem}
+.hbtn:hover{color:var(--gold)}
+.hbtn.off{opacity:.45;text-decoration:line-through}
+#view{flex:1 1 auto;overflow:auto;padding:1.1rem 1.5rem 7rem;position:relative;z-index:15}
+.fade-in{animation:fadein 1.2s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.scene svg{width:100%;display:block;border-radius:6px;border:1px solid rgba(216,180,106,.28);box-shadow:0 0 50px rgba(0,0,0,.8),0 0 30px rgba(127,214,255,.06)}
+.room{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.6rem;max-width:1450px;margin:0 auto;align-items:start}
+@media(max-width:1000px){.room{grid-template-columns:1fr}}
+.room-label{color:var(--cyan);letter-spacing:.25em;text-transform:uppercase;font-size:.75rem;opacity:.8}
+.room h2{font-size:1.9rem;color:#ecdcb0;text-shadow:0 0 18px rgba(255,210,140,.3);margin-bottom:.6rem}
+.story{font-style:italic;color:#cfc6ad;line-height:1.6;margin:1rem .2rem .6rem}
+.topic{font-size:.88rem;color:var(--dim);border-left:2px solid var(--gold2);padding-left:.7rem}
+.card{background:rgba(10,12,22,.86);border:1px solid rgba(216,180,106,.32);border-radius:6px;padding:1.3rem 1.5rem;
+  box-shadow:0 0 50px rgba(0,0,0,.6),inset 0 0 40px rgba(127,214,255,.035);backdrop-filter:blur(3px)}
+.card.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.card.glow{box-shadow:0 0 50px rgba(0,0,0,.6),0 0 45px rgba(111,224,160,.25)}
+.pz-head{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:.82rem;letter-spacing:.15em;text-transform:uppercase}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold2);display:block}
+.dots i.done{background:var(--gold)}
+.dots i.cur{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.card h3{font-size:1.45rem;color:var(--gold);margin:.5rem 0 .4rem}
+.prompt{line-height:1.6}
+.prompt ol{margin:.3rem 0;padding-left:1.4rem}
+.prompt blockquote{margin:.6rem 0;padding:.6rem 1rem;border-left:3px solid var(--gold2);background:rgba(216,180,106,.06);font-style:italic}
+.tbl{border-collapse:collapse;margin:.6rem 0;font-variant-numeric:tabular-nums}
+.tbl td,.tbl th{border:1px solid rgba(216,180,106,.3);padding:.3rem .7rem;text-align:center}
+.tbl th{color:var(--gold);font-weight:normal;background:rgba(216,180,106,.07)}
+.pz-body{margin:1rem 0}
+.field{display:flex;align-items:center;gap:.7rem;margin:.55rem 0;flex-wrap:wrap}
+.field span{flex:1 1 260px}
+.field input{width:150px;font-family:inherit;font-size:1.15rem;background:#070910;color:#fff;border:1px solid rgba(216,180,106,.45);border-radius:3px;padding:.4em .6em;text-align:center}
+.field input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(127,214,255,.35)}
+.field input.ok{border-color:var(--green);box-shadow:0 0 10px rgba(111,224,160,.4);color:var(--green)}
+.field input.bad{border-color:var(--red);box-shadow:0 0 10px rgba(224,96,90,.35)}
+.field em{color:var(--dim)}
+.field.code input{width:260px;font-size:1.7rem;letter-spacing:.25em}
+.opts{display:flex;flex-direction:column;gap:.55rem}
+.opts.grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.opt{border:1px solid rgba(216,180,106,.28);border-radius:4px;padding:.65rem .9rem;cursor:pointer;background:rgba(255,255,255,.02);transition:all .2s;line-height:1.5}
+.opt:hover{border-color:var(--gold);background:rgba(216,180,106,.06)}
+.opt.sel{border-color:var(--cyan);box-shadow:0 0 14px rgba(127,214,255,.35);background:rgba(127,214,255,.07)}
+.opt.wrong{opacity:.35;text-decoration:line-through;pointer-events:none;border-color:var(--red)}
+.opt.right{border-color:var(--green);box-shadow:0 0 14px rgba(111,224,160,.35)}
+.gopt{position:relative;padding:.3rem}
+.gopt .gnum{position:absolute;top:.5rem;left:.8rem;font-size:1.3rem;color:var(--gold);z-index:2}
+.plot{width:100%;display:block}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.book{cursor:pointer;text-align:center;padding:1.1rem .5rem;border-radius:3px;border:1px solid rgba(216,180,106,.4);
+  background:linear-gradient(90deg,#2b1d10,#4a3219 50%,#2b1d10);transition:all .25s;font-size:1.05rem;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.book:hover{border-color:var(--gold)}
+.book.sel{background:linear-gradient(90deg,#123040,#2a6585 50%,#123040);border-color:var(--cyan);transform:translateY(-6px);box-shadow:0 6px 18px rgba(127,214,255,.3)}
+.match{display:flex;flex-direction:column;gap:.55rem}
+.mrow{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border-bottom:1px dashed rgba(216,180,106,.15);padding-bottom:.45rem}
+.mitem{flex:1 1 240px}
+.mrow select{font-family:inherit;font-size:.95rem;background:#070910;color:var(--ink);border:1px solid rgba(216,180,106,.4);border-radius:3px;padding:.35em .5em;max-width:100%}
+.mrow select.ok{border-color:var(--green);color:var(--green)}
+.mrow select.bad{border-color:var(--red)}
+.pz-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.hint{display:none;margin-top:1rem;padding:.8rem 1rem;border:1px dashed rgba(127,214,255,.45);border-radius:4px;color:#cdefff;background:rgba(127,214,255,.05);line-height:1.55}
+.hint.show{display:block;animation:fadein .8s}
+.feedback{margin-top:.8rem;min-height:1.3em;font-style:italic}
+.feedback.bad{color:var(--red)}
+.feedback.good{color:var(--green)}
+.explain{display:none;margin-top:1rem;padding:.9rem 1.1rem;border-left:3px solid var(--green);background:rgba(111,224,160,.06);line-height:1.65}
+.explain.show{display:block;animation:fadein .8s}
+.explain b.h{color:var(--green);letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;display:block;margin-bottom:.3rem}
+details{margin:.5rem 0;border:1px solid rgba(216,180,106,.2);border-radius:4px;padding:.5rem .8rem}
+summary{cursor:pointer;color:var(--gold)}
+details .ex{margin-top:.5rem;line-height:1.6}
+
+/* Hub */
+.hub{max-width:1250px;margin:0 auto}
+.hub .scene svg{height:min(52vh,560px)}
+.hub-text{text-align:center;font-style:italic;color:#cfc6ad;margin:1rem auto;max-width:800px;line-height:1.6}
+.doors{display:grid;grid-template-columns:repeat(7,1fr);gap:.7rem}
+@media(max-width:1100px){.doors{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.doors{grid-template-columns:repeat(2,1fr)}}
+.dcard{font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.9rem .5rem;border-radius:60px 60px 4px 4px;
+  border:1px solid rgba(216,180,106,.25);background:linear-gradient(#1b140c,#0c0906);color:var(--dim);transition:all .3s}
+.dcard .dnum{font-size:1.6rem;color:#5a4a33}
+.dcard .dname{font-size:.95rem;text-align:center;line-height:1.25}
+.dcard .dbpe{font-size:.72rem;letter-spacing:.12em}
+.dcard .dstate{font-size:.75rem;font-style:italic;margin-top:.2rem}
+.dcard.open{border-color:var(--cyan);color:var(--ink);box-shadow:0 0 25px rgba(127,214,255,.25);animation:breathe 3s ease-in-out infinite}
+.dcard.open .dnum{color:var(--cyan)}
+.dcard.done{border-color:var(--gold);color:var(--ink);box-shadow:0 0 18px rgba(216,180,106,.25)}
+.dcard.done .dnum{color:var(--gold)}
+.dcard.locked{opacity:.55}
+.dcard:hover{transform:translateY(-3px)}
+@keyframes breathe{50%{box-shadow:0 0 40px rgba(127,214,255,.45)}}
+.cdoor{cursor:pointer}
+
+/* Overlay, subtitles, whisper */
+#subtitle{position:fixed;left:50%;bottom:4.5%;transform:translateX(-50%);z-index:60;max-width:min(920px,92vw);text-align:center;
+  font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.45;color:#f3ead2;padding:.6rem 1.2rem;border-radius:4px;
+  background:rgba(0,0,0,.55);text-shadow:0 0 8px #000;opacity:0;transition:opacity .5s;pointer-events:none;font-style:italic}
+#subtitle.show{opacity:1}
+#whisper{position:fixed;top:88px;left:50%;transform:translateX(-50%);z-index:61;color:#b9c9ff;font-style:italic;font-size:1.1rem;
+  text-shadow:0 0 12px rgba(127,160,255,.8);opacity:0;transition:opacity .8s;pointer-events:none;text-align:center;max-width:90vw}
+#whisper.show{opacity:1}
+.overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);overflow:auto;padding:2rem}
+.overlay.show{display:flex;animation:fadein 1s}
+.ov-box{text-align:center;max-width:720px}
+.ov-box h2{font-size:2.2rem;color:#ecdcb0}
+.ov-box p{line-height:1.6;color:#cfc6ad}
+.shard{width:200px;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 30px #7fd6ff)}
+.modal{background:#0b0d16;border:1px solid rgba(216,180,106,.35);border-radius:6px;padding:1.5rem 2rem;max-width:960px;width:100%;text-align:left;max-height:88vh;overflow:auto}
+.modal h2{color:var(--gold)}
+.modal h3{color:#ecdcb0;margin-top:1.4rem;border-bottom:1px solid rgba(216,180,106,.25);padding-bottom:.3rem}
+.modal .sol{margin:.6rem 0 .9rem;line-height:1.6}
+.modal .sol b{color:var(--cyan)}
+
+/* Vault */
+#vault-wheel{transform-box:view-box;transform-origin:400px 225px}
+#vault-door{transform-box:view-box;transform-origin:400px 225px}
+.opening #vault-wheel{animation:spin 2.6s ease-in-out forwards}
+.opening #vault-door{animation:dooropen 3.2s 2.4s ease-in forwards}
+@keyframes spin{to{transform:rotate(540deg)}}
+@keyframes dooropen{to{transform:scale(1.7) rotate(-25deg);opacity:0}}
+
+/* End */
+#end{align-items:center;justify-content:center;overflow:auto}
+#end-box{max-width:820px;margin:auto;padding:2rem;text-align:center}
+.cert{border:2px solid var(--gold2);outline:1px solid rgba(216,180,106,.3);outline-offset:6px;padding:2rem 2.4rem;background:rgba(14,12,8,.8);border-radius:4px;box-shadow:0 0 60px rgba(216,180,106,.15)}
+.cert .rank{font-size:1.6rem;color:var(--cyan);text-shadow:0 0 14px rgba(127,214,255,.6);margin:.6rem 0}
+.stats{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin:1.2rem 0}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:1.7rem;color:#ffe2a8;font-weight:normal}
+.stats span{font-size:.8rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.bpe-list{text-align:left;display:inline-block;margin:1rem auto;line-height:1.8}
+.bpe-list li{list-style:none}
+.bpe-list li::before{content:'✓ ';color:var(--green)}
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+  <linearGradient id="g-wax" x1="0" x2="1"><stop offset="0" stop-color="#bfb088"/><stop offset=".45" stop-color="#f4ecd6"/><stop offset="1" stop-color="#9a8b64"/></linearGradient>
+  <radialGradient id="g-flame"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".6"/><stop offset=".35" stop-color="#ff9a3c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa0"/><stop offset=".3" stop-color="#b8893a"/><stop offset=".6" stop-color="#f0d590"/><stop offset="1" stop-color="#6e4c1a"/></linearGradient>
+  <radialGradient id="g-vig" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></radialGradient>
+  <radialGradient id="g-cyan"><stop offset="0" stop-color="#bff3ff" stop-opacity=".75"/><stop offset=".35" stop-color="#7fd6ff" stop-opacity=".22"/><stop offset="1" stop-color="#7fd6ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g-warm"><stop offset="0" stop-color="#ffb860" stop-opacity=".32"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g-green"><stop offset="0" stop-color="#7dffb2" stop-opacity=".45"/><stop offset="1" stop-color="#7dffb2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g-violet"><stop offset="0" stop-color="#c98cff" stop-opacity=".45"/><stop offset="1" stop-color="#c98cff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3019"/><stop offset="1" stop-color="#1a1008"/></linearGradient>
+  <filter id="f-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="f-glow2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="f-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="f-blur20" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="20"/></filter>
+</defs>
+</svg>
+
+<canvas id="bg"></canvas>
+<div class="fog"></div><div class="fog f2"></div>
+
+<!-- START -->
+<section id="start" class="screen active">
+  <div class="start-box">
+    <div class="sigil">e</div>
+    <h1 class="title">Das Vermächtnis<span>des Professor Eulenberg</span></h1>
+    <p class="sub">Ein Escape Room zu Exponentialfunktionen · Eingangsklasse Berufliches Gymnasium · BPE 4</p>
+    <div class="settings">
+      <label>Teamname <input type="text" id="team" maxlength="30" placeholder="z. B. Die Logarithmiker"></label>
+      <label>Zeitlimit
+        <select id="limit"><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60" selected>60 Minuten</option><option value="90">90 Minuten</option><option value="0">ohne Zeitlimit</option></select>
+      </label>
+      <label><input type="checkbox" id="opt-voice" checked> Sprecher</label>
+      <label><input type="checkbox" id="opt-music" checked> Musik &amp; Geräusche</label>
+    </div>
+    <button class="btn big" id="b-start">Das Institut betreten</button>
+    <p class="note">Bitte Ton einschalten (Lautsprecher oder Kopfhörer) und den Taschenrechner bereithalten.<br>
+      Dezimalzahlen mit Komma oder Punkt eingeben und auf zwei Nachkommastellen runden, wenn nichts anderes angegeben ist.<br>
+      Ein Hinweis kostet 2 Minuten Kerzenzeit.</p>
+    <button class="link" id="b-teacher">Lösungsübersicht für Lehrkräfte</button>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro" class="screen">
+  <div id="intro-scene"></div>
+  <div class="flash" id="flash"></div>
+  <h1 class="title intro-title" id="intro-title">Das Vermächtnis<span>des Professor Eulenberg</span></h1>
+  <button class="btn big intro-enter" id="b-enter">Eintreten</button>
+  <button class="btn ghost skip" id="b-skip">Intro überspringen ›</button>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <header id="hdr">
+    <div class="h-left"><span class="h-title">Institut Eulenberg</span><span id="h-team"></span></div>
+    <div class="h-frags" id="h-frags"></div>
+    <div class="h-right">
+      <div class="h-candle">
+        <svg viewBox="0 0 40 80">
+          <ellipse cx="20" cy="77" rx="16" ry="3" fill="#3a2a18"/>
+          <rect id="hc-body" x="12" y="20" width="16" height="56" rx="2" fill="url(#g-wax)"/>
+          <g id="hc-flame" transform="translate(20 18)">
+            <circle r="14" fill="url(#g-flame)"/>
+            <path d="M0 -11 C4 -5 4 -1 0 3 C-4 -1 -4 -5 0 -11Z" fill="#ffd27a"><animateTransform attributeName="transform" type="scale" values="1 1;.9 1.1;1.05 .95;1 1" dur=".8s" repeatCount="indefinite"/></path>
+          </g>
+        </svg>
+        <div><div id="h-time">60:00</div><div class="h-small" id="h-hints">Hinweise: 0</div></div>
+      </div>
+      <button class="hbtn" id="hb-hub">Korridor</button>
+      <button class="hbtn" id="hb-music" title="Musik an/aus">♫ Musik</button>
+      <button class="hbtn" id="hb-voice" title="Sprecher an/aus">Sprecher</button>
+      <button class="hbtn" id="hb-fs" title="Vollbild">Vollbild</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</section>
+
+<!-- END -->
+<section id="end" class="screen"><div id="end-box"></div></section>
+
+<div id="subtitle"></div>
+<div id="whisper"></div>
+<div id="overlay" class="overlay"></div>
+<div class="vignette"></div>
+
+<script>
+"use strict";
+/* ============ Hilfsfunktionen ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ROMAN=['I','II','III','IV','V','VI'];
+const E=s=>`e<sup>${s}</sup>`;
+const P=(b,s)=>`${b}<sup>${s}</sup>`;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function parseNum(s){
+  if(s==null) return NaN;
+  s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.');
+  if(/^[+-]?\d+\/\d+$/.test(s)){const [a,b]=s.split('/');return +a/+b;}
+  if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+const fmtTick=x=>String(Math.round(x*100)/100).replace('-','−').replace('.',',');
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+/* ============ Audio (Web Audio API, alles synthetisch) ============ */
+const AU={ctx:null,on:true,layer:null,base:.8,
+  init(){
+    if(this.ctx) return;
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    const c=this.ctx=new C();
+    this.master=c.createGain(); this.master.gain.value=.9;
+    const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
+    this.master.connect(comp); comp.connect(c.destination);
+    this.music=c.createGain(); this.music.gain.value=this.on?this.base:0; this.music.connect(this.master);
+    this.sfx=c.createGain(); this.sfx.gain.value=this.on?.8:0; this.sfx.connect(this.master);
+    this.mrev=c.createConvolver(); this.mrev.buffer=this.impulse(5,2.2); this.mrev.connect(this.music);
+    this.srev=c.createConvolver(); this.srev.buffer=this.impulse(3,2.5);
+    const sg=c.createGain(); sg.gain.value=.5; this.srev.connect(sg); sg.connect(this.sfx);
+  },
+  impulse(sec,dec){const c=this.ctx,r=c.sampleRate,n=Math.floor(r*sec),b=c.createBuffer(2,n,r);
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,dec);}return b;},
+  noise(){if(this._n) return this._n;const c=this.ctx,n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return this._n=b;},
+  setOn(v){this.on=v;if(!this.ctx) return;const t=this.ctx.currentTime;
+    this.music.gain.setTargetAtTime(v?this.base:0,t,.3);this.sfx.gain.setTargetAtTime(v?.8:0,t,.1);},
+  duck(d){if(!this.ctx||!this.on) return;this.music.gain.setTargetAtTime(d?this.base*.3:this.base,this.ctx.currentTime,.4);},
+  stopMusic(f=2){
+    const L=this.layer; if(!L) return; this.layer=null;
+    const t=this.ctx.currentTime; L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value,t); L.g.gain.linearRampToValueAtTime(0,t+f);
+    L.timers.forEach(id=>{clearInterval(id);clearTimeout(id);});
+    setTimeout(()=>{L.nodes.forEach(n=>{try{n.stop();}catch(e){}});try{L.g.disconnect();}catch(e){}},f*1000+300);
+  },
+  startMusic(mode){
+    if(!this.ctx) return; this.stopMusic(2.5);
+    const c=this.ctx,t=c.currentTime;
+    const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+4); g.connect(this.music);
+    const send=c.createGain(); send.gain.value=.55; g.connect(send); send.connect(this.mrev);
+    const L={g,nodes:[],timers:[]}; this.layer=L;
+    const intro=mode==='intro', end=mode==='end';
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=intro?380:240; lp.Q.value=5; lp.connect(g);
+    const lfo=c.createOscillator(); lfo.frequency.value=.06; const lg=c.createGain(); lg.gain.value=intro?200:110; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); L.nodes.push(lfo);
+    const dr=end?[[55,'sine',.16],[82.41,'sine',.1],[110,'triangle',.06],[138.59,'sine',.05]]
+                :[[55,'sawtooth',.09],[55.35,'sawtooth',.07],[77.78,'sine',.11],[41.2,'sine',.14],[110.4,'triangle',.04]];
+    dr.forEach(([f,ty,v])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f;const og=c.createGain();og.gain.value=v;o.connect(og);og.connect(lp);o.start();L.nodes.push(o);});
+    if(!end){ // Wind
+      const n=c.createBufferSource(); n.buffer=this.noise(); n.loop=true;
+      const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=450; bp.Q.value=1.2;
+      const wg=c.createGain(); wg.gain.value=intro?.09:.05;
+      const wl=c.createOscillator(); wl.frequency.value=.08; const wlg=c.createGain(); wlg.gain.value=280; wl.connect(wlg); wlg.connect(bp.frequency);
+      const al=c.createOscillator(); al.frequency.value=.11; const alg=c.createGain(); alg.gain.value=intro?.05:.03; al.connect(alg); alg.connect(wg.gain);
+      n.connect(bp); bp.connect(wg); wg.connect(g); n.start(); wl.start(); al.start(); L.nodes.push(n,wl,al);
+    }
+    if(intro){ // unheimlicher hoher Cluster
+      [[880,.010],[932.3,.010],[1318.5,.005]].forEach(([f,v])=>{const o=c.createOscillator();o.type='sine';o.frequency.value=f;const og=c.createGain();og.gain.value=v;
+        const tr=c.createOscillator();tr.frequency.value=4+Math.random()*2;const trg=c.createGain();trg.gain.value=v*.8;tr.connect(trg);trg.connect(og.gain);
+        o.connect(og);og.connect(g);o.start();tr.start();L.nodes.push(o,tr);});
+      const mel=[69,null,72,76,75,null,74,null,72,71,null,68,69,null,null,null,64,null,67,71,70,null,69,null,67,66,null,63,64,null,null,null];
+      let i=0,nt=c.currentTime+3; const step=.44;
+      L.timers.push(setInterval(()=>{while(nt<c.currentTime+.4){const m=mel[i%mel.length];if(m!=null)this.bell(m,nt,g,.09);if(i%8===0)this.bell(m!=null?m-24:45,nt,g,.05);i++;nt+=step;}},100));
+      let hb=c.currentTime+6;
+      L.timers.push(setInterval(()=>{while(hb<c.currentTime+.4){this.thump(hb,g,.5);this.thump(hb+.26,g,.35);hb+=1.6;}},100));
+    } else {
+      const scale=end?[57,59,61,64,66,69,71,73,76]:[57,60,62,63,64,67,69,72];
+      const sched=()=>{if(this.layer!==L) return;const m=scale[Math.floor(Math.random()*scale.length)]+12;
+        this.bell(m,c.currentTime+.05,g,end?.07:.05);if(Math.random()<.35)this.bell(m+7,c.currentTime+.4,g,.03);
+        L.timers.push(setTimeout(sched,(end?1200:3500)+Math.random()*(end?1500:5000)));};
+      L.timers.push(setTimeout(sched,2500));
+    }
+  },
+  bell(m,t,dest,vol){const c=this.ctx,f=440*Math.pow(2,(m-69)/12),g=c.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);g.connect(dest);
+    [[1,1],[2.01,.35],[3.98,.12]].forEach(([k,a])=>{const o=c.createOscillator();o.type='sine';o.frequency.value=f*k;const og=c.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+2.7);});},
+  thump(t,dest,vol){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';
+    o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(38,t+.18);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+    o.connect(g);g.connect(dest);o.start(t);o.stop(t+.35);},
+  out(rev=.5){const c=this.ctx,g=c.createGain();g.connect(this.sfx);const s=c.createGain();s.gain.value=rev;g.connect(s);s.connect(this.srev);return g;},
+  success(){if(!this.ctx) return;const o=this.out(.8),t=this.ctx.currentTime;[69,73,76,81,85].forEach((m,i)=>this.bell(m,t+i*.09,o,.14));},
+  error(){if(!this.ctx) return;const c=this.ctx,t=c.currentTime,o=this.out(.6);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);lp.connect(g);g.connect(o);
+    [92,97.5,138].forEach(f=>{const x=c.createOscillator();x.type='sawtooth';x.frequency.setValueAtTime(f,t);x.frequency.linearRampToValueAtTime(f*.85,t+.7);x.connect(lp);x.start(t);x.stop(t+.75);});},
+  door(){if(!this.ctx) return;const c=this.ctx,t=c.currentTime,o=this.out(.7);const x=c.createOscillator();x.type='sawtooth';
+    x.frequency.setValueAtTime(70,t);x.frequency.linearRampToValueAtTime(130,t+.6);x.frequency.linearRampToValueAtTime(85,t+1.3);
+    const am=c.createOscillator();am.frequency.value=28;const amg=c.createGain();amg.gain.value=.08;
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.1);g.gain.linearRampToValueAtTime(.12,t+1.1);g.gain.linearRampToValueAtTime(0,t+1.4);
+    am.connect(amg);amg.connect(g.gain);const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=4;
+    x.connect(bp);bp.connect(g);g.connect(o);x.start(t);am.start(t);x.stop(t+1.5);am.stop(t+1.5);this.thump(t+1.45,o,.7);},
+  tick(){if(!this.ctx) return;const c=this.ctx,t=c.currentTime,s=c.createBufferSource();s.buffer=this.noise();
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const g=c.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);
+    s.connect(hp);hp.connect(g);g.connect(this.sfx);s.start(t,Math.random());s.stop(t+.05);},
+  whisper(){if(!this.ctx) return;const c=this.ctx,t=c.currentTime,o=this.out(.9),s=c.createBufferSource();s.buffer=this.noise();
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=3;bp.frequency.setValueAtTime(1200,t);bp.frequency.linearRampToValueAtTime(2600,t+1.2);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.5);g.gain.linearRampToValueAtTime(0,t+1.5);
+    s.connect(bp);bp.connect(g);g.connect(o);s.start(t);s.stop(t+1.6);},
+  thunder(){if(!this.ctx) return;const c=this.ctx,t=c.currentTime,o=this.out(.6),s=c.createBufferSource();s.buffer=this.noise();s.loop=true;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(90,t+3);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+4);
+    s.connect(lp);lp.connect(g);g.connect(o);s.start(t);s.stop(t+4.2);},
+  shimmer(){if(!this.ctx) return;const o=this.out(1),t=this.ctx.currentTime;[81,84,88,91,93,96,100].forEach((m,i)=>this.bell(m,t+i*.07+Math.random()*.03,o,.06));this.whisper();},
+  unlock(){if(!this.ctx) return;const o=this.out(1),t=this.ctx.currentTime;[45,57,64,69,73,76].forEach((m,i)=>this.bell(m,t+i*.12,o,.12));this.thump(t+2.4,o,.8);this.thunder();}
+};
+
+/* ============ Sprecher (Web Speech API) mit Untertiteln ============ */
+const NR={on:true,supported:false,voice:null,token:0,
+  init(){
+    if(!('speechSynthesis' in window)) return; this.supported=true;
+    const pick=()=>{const vs=speechSynthesis.getVoices();const de=vs.filter(v=>/^de/i.test(v.lang));
+      this.voice=de.find(v=>/stefan|markus|hans|conrad|killian|yannick|helmut|male|männ/i.test(v.name))||de.find(v=>/google/i.test(v.name))||de[0]||null;};
+    pick(); speechSynthesis.onvoiceschanged=pick;
+  },
+  cancel(){this.token++;this.speaking=false;if(this.supported) speechSynthesis.cancel();AU.duck(false);sub(null);},
+  say(lines,onDone){
+    if(typeof lines==='string') lines=[lines];
+    this.cancel(); const my=this.token; this.speaking=true; AU.duck(true); let i=0;
+    const finish=()=>{if(my!==this.token) return;this.token++;this.speaking=false;AU.duck(false);sub(null);if(onDone) onDone();};
+    const next=()=>{
+      if(my!==this.token) return;
+      if(i>=lines.length){finish();return;}
+      const line=lines[i++]; sub(line);
+      const est=900+line.length*72; let done=false,wd;
+      const go=()=>{if(done) return;done=true;clearTimeout(wd);setTimeout(next,380);};
+      if(this.on&&this.supported){
+        const u=new SpeechSynthesisUtterance(line); u.lang='de-DE'; if(this.voice) u.voice=this.voice;
+        u.rate=.86; u.pitch=.55; u.volume=1; u.onend=go; u.onerror=go;
+        speechSynthesis.speak(u); wd=setTimeout(go,est*2.3+2500);
+      } else wd=setTimeout(go,est*.85+700);
+    };
+    next();
+  }
+};
+function sub(t){const el=$('#subtitle');if(t){el.textContent=t;el.classList.add('show');}else el.classList.remove('show');}
+let whT;
+function whisper(t){const el=$('#whisper');el.textContent=t;el.classList.add('show');clearTimeout(whT);whT=setTimeout(()=>el.classList.remove('show'),3800);}
+
+/* ============ Hintergrundpartikel ============ */
+(function(){const c=$('#bg'),x=c.getContext('2d');let W,H;const Pt=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;} addEventListener('resize',rs); rs();
+  for(let i=0;i<75;i++)Pt.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.4,vx:(Math.random()-.5)*.15,vy:-Math.random()*.25-.05,p:Math.random()*6.28,big:Math.random()<.08});
+  (function f(){x.clearRect(0,0,W,H);for(const q of Pt){q.x+=q.vx;q.y+=q.vy;q.p+=.012;if(q.y<-30){q.y=H+30;q.x=Math.random()*W;}
+    const a=(.3+.3*Math.sin(q.p))*(q.big?.45:1),R=q.big?q.r*11:q.r*3,g=x.createRadialGradient(q.x,q.y,0,q.x,q.y,R);
+    g.addColorStop(0,`rgba(170,225,255,${a})`);g.addColorStop(1,'rgba(170,225,255,0)');x.fillStyle=g;x.beginPath();x.arc(q.x,q.y,R,0,6.283);x.fill();}
+    requestAnimationFrame(f);})();
+})();
+
+/* ============ Grafik-Bausteine ============ */
+function stars(n,seed,w,maxY){const r=rng(seed);let s='';for(let i=0;i<n;i++){const x=r()*w,y=r()*maxY,rad=r()*1.3+.3,o=(r()*.6+.3).toFixed(2),tw=r()<.35;
+  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(2)}" fill="#fff" opacity="${o}">${tw?`<animate attributeName="opacity" values="${o};.05;${o}" dur="${(2+r()*4).toFixed(1)}s" repeatCount="indefinite"/>`:''}</circle>`;}return s;}
+function flame(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="40" fill="url(#g-flame)"><animate attributeName="opacity" values=".75;1;.6;.9;.75" dur="1.4s" repeatCount="indefinite"/></circle>
+  <path d="M0 -22 C7 -10 8 -3 0 4 C-8 -3 -7 -10 0 -22Z" fill="#ffd27a"><animateTransform attributeName="transform" type="scale" values="1 1;.9 1.1;1.06 .94;1 1" dur=".9s" repeatCount="indefinite"/></path>
+  <path d="M0 -12 C3 -7 4 -3 0 2 C-4 -3 -3 -7 0 -12Z" fill="#fff6d8"/></g>`;}
+function candle(x,y,h){return `<g><ellipse cx="${x}" cy="${y}" rx="20" ry="5" fill="#3a2a18"/><rect x="${x-9}" y="${y-h}" width="18" height="${h}" rx="3" fill="url(#g-wax)"/>
+  <path d="M${x-9} ${y-h+2} q4 8 3 18 q-2 -6 -3 -8z" fill="#f6efd9" opacity=".7"/><line x1="${x}" y1="${y-h}" x2="${x}" y2="${y-h-5}" stroke="#222" stroke-width="1.5"/>${flame(x,y-h-8,.8)}</g>`;}
+function cobweb(flip){let s=`<g stroke="#cfd6e0" stroke-width=".7" fill="none" opacity=".22" ${flip?'transform="translate(800 0) scale(-1 1)"':''}>`;
+  const a=[0,15,32,50,68,90].map(d=>d*Math.PI/180);a.forEach(t=>s+=`<line x1="0" y1="0" x2="${(130*Math.cos(t)).toFixed(1)}" y2="${(130*Math.sin(t)).toFixed(1)}"/>`);
+  [28,55,82,110].forEach(R=>{s+=`<polyline points="${a.map(t=>(R*Math.cos(t)).toFixed(1)+','+(R*Math.sin(t)).toFixed(1)).join(' ')}"/>`;});return s+'</g>';}
+function gear(cx,cy,R,n,col,dur,rev){const pts=[],r0=R*.82,w=Math.PI/n;
+  for(let i=0;i<n;i++){const a=i/n*2*Math.PI;pts.push([r0,a-w*.5],[R,a-w*.3],[R,a+w*.3],[r0,a+w*.5]);}
+  const d='M'+pts.map(([r,a])=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)).join(' L')+'Z';
+  return `<g><path d="${d}" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="${R*.55}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="${R*.12}"/><circle cx="${cx}" cy="${cy}" r="${R*.15}" fill="#000" opacity=".5"/>
+  <animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="${rev?-360:360} ${cx} ${cy}" dur="${dur}s" repeatCount="indefinite"/></g>`;}
+const VIG='<rect width="800" height="450" fill="url(#g-vig)" pointer-events="none"/>';
+const SVG0='<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
+
+/* ---------- Funktionsplotter ---------- */
+let plotId=0;
+function plot(o){
+  const w=o.w||360,h=o.h||240,pad=26,id='pc'+(++plotId);
+  const X=x=>pad+(x-o.xmin)/(o.xmax-o.xmin)*(w-2*pad), Y=y=>h-pad-(y-o.ymin)/(o.ymax-o.ymin)*(h-2*pad);
+  let s=`<svg viewBox="0 0 ${w} ${h}" class="plot" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><rect x="${pad}" y="${pad}" width="${w-2*pad}" height="${h-2*pad}"/></clipPath></defs><rect width="${w}" height="${h}" rx="6" fill="#0a0e1a"/>`;
+  const sx=o.sx||1,sy=o.sy||1,lx=o.lx||sx*2,ly=o.ly||sy*2,ts='font-size="11" fill="#a9a28f" font-family="Georgia,serif"';
+  const xAxisY=Math.min(Math.max(Y(0),pad),h-pad), yAxisX=Math.min(Math.max(X(0),pad),w-pad);
+  for(let x=Math.ceil(o.xmin/sx)*sx;x<=o.xmax+1e-9;x+=sx){x=Math.round(x*1000)/1000;s+=`<line x1="${X(x)}" y1="${pad}" x2="${X(x)}" y2="${h-pad}" stroke="#fff" stroke-opacity=".07"/>`;
+    if(Math.abs(x)>1e-9&&Math.abs(Math.round(x/lx)*lx-x)<1e-9)s+=`<text x="${X(x)}" y="${xAxisY+14}" text-anchor="middle" ${ts}>${fmtTick(x)}</text>`;}
+  for(let y=Math.ceil(o.ymin/sy)*sy;y<=o.ymax+1e-9;y+=sy){y=Math.round(y*1000)/1000;s+=`<line x1="${pad}" y1="${Y(y)}" x2="${w-pad}" y2="${Y(y)}" stroke="#fff" stroke-opacity=".07"/>`;
+    if(Math.abs(y)>1e-9&&Math.abs(Math.round(y/ly)*ly-y)<1e-9)s+=`<text x="${yAxisX-5}" y="${Y(y)+4}" text-anchor="end" ${ts}>${fmtTick(y)}</text>`;}
+  s+=`<line x1="${pad}" y1="${xAxisY}" x2="${w-pad+10}" y2="${xAxisY}" stroke="#a9a28f" stroke-width="1.2"/><path d="M${w-pad+10} ${xAxisY} l-7 -4 v8z" fill="#a9a28f"/><text x="${w-pad+6}" y="${xAxisY-7}" ${ts}>x</text>`;
+  s+=`<line x1="${yAxisX}" y1="${h-pad}" x2="${yAxisX}" y2="${pad-10}" stroke="#a9a28f" stroke-width="1.2"/><path d="M${yAxisX} ${pad-10} l-4 7 h8z" fill="#a9a28f"/><text x="${yAxisX+7}" y="${pad-2}" ${ts}>y</text>`;
+  s+=`<g clip-path="url(#${id})">`;
+  (o.fns||[]).forEach(fn=>{let d='',pen=false;const N=260,R=o.ymax-o.ymin;
+    for(let i=0;i<=N;i++){const x=o.xmin+(o.xmax-o.xmin)*i/N;let y=fn.f(x);if(!isFinite(y)){pen=false;continue;}y=Math.max(o.ymin-R*2,Math.min(o.ymax+R*2,y));
+      d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+    s+=`<path d="${d}" fill="none" stroke="${fn.c||'#7fd6ff'}" stroke-width="${fn.w||2.4}" ${fn.dash?`stroke-dasharray="${fn.dash}"`:''} filter="url(#f-glow)"/>`;});
+  s+='</g>';
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${p.c||'#ffcf6b'}" stroke="#000"/><text x="${X(p.x)+(p.dx||8)}" y="${Y(p.y)+(p.dy||-7)}" fill="${p.c||'#ffcf6b'}" font-size="13" font-family="Georgia,serif">${p.l||''}</text>`;});
+  return s+'</svg>';
+}
+
+/* ============ Szenen ============ */
+function sceneIntro(){
+  const r=rng(7);
+  let fence='';for(let x=-5;x<=805;x+=16){fence+=`<line x1="${x}" y1="404" x2="${x}" y2="352" stroke="#020305" stroke-width="3"/><path d="M${x-4} 354 L${x} 341 L${x+4} 354Z" fill="#020305"/>`;}
+  fence+='<rect x="0" y="360" width="800" height="4" fill="#020305"/><rect x="0" y="394" width="800" height="4" fill="#020305"/>';
+  let win='';
+  [[190,262],[230,262],[350,262],[190,318],[230,318],[350,318],[100,318],[140,318]].forEach(([x,y],i)=>{
+    const lit=i===4||i===6;
+    win+=`<path d="M${x} ${y+32} V${y+10} a9 9 0 0 1 18 0 V${y+32}Z" fill="${lit?'#ffb54a':'#0e121c'}" ${lit?'filter="url(#f-glow)"':''}>${lit?`<animate attributeName="opacity" values=".9;.55;.95;.7;.9" dur="${2+i*.4}s" repeatCount="indefinite"/>`:''}</path>`;});
+  let clouds='';for(let i=0;i<5;i++){const y=60+r()*120,w=140+r()*160,d=60+r()*50,b=-r()*d;
+    clouds+=`<ellipse cx="0" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${(18+r()*18).toFixed(0)}" fill="#2b3550" opacity="${(.35+r()*.3).toFixed(2)}" filter="url(#f-blur)"><animateTransform attributeName="transform" type="translate" from="-300 0" to="1100 0" dur="${d.toFixed(0)}s" begin="${b.toFixed(1)}s" repeatCount="indefinite"/></ellipse>`;}
+  const bat=(p,dur,b)=>`<path d="M0 0 q5 -7 10 -1 q3 -3 4 0 q1 -3 4 0 q5 -6 10 1 q-6 0 -9 5 q-3 -3 -5 0 q-2 -3 -5 0 q-3 -5 -9 -5z" fill="#030407"><animateMotion path="${p}" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values="1 1;1 .3;1 1" dur=".35s" repeatCount="indefinite" additive="sum"/></path>`;
+  let wisps='';[[300,370,6],[460,385,8],[140,390,7],[620,380,9]].forEach(([x,y,d],i)=>{wisps+=`<circle cx="${x}" cy="${y}" r="5" fill="#bff3ff" filter="url(#f-glow2)"><animate attributeName="opacity" values="0;.9;.3;.8;0" dur="${d}s" repeatCount="indefinite" begin="${i*1.3}s"/><animateTransform attributeName="transform" type="translate" values="0 0;25 -18;-10 -35;15 -10;0 0" dur="${d*1.6}s" repeatCount="indefinite"/></circle>`;});
+  return `${SVG0}<defs>
+    <radialGradient id="i-sky" cx=".72" cy=".25" r=".9"><stop offset="0" stop-color="#2f4166"/><stop offset=".45" stop-color="#141c33"/><stop offset="1" stop-color="#04050b"/></radialGradient>
+    <radialGradient id="i-moon" cx=".4" cy=".4"><stop offset="0" stop-color="#fffbe8"/><stop offset=".75" stop-color="#e6dfbf"/><stop offset="1" stop-color="#c4bb92"/></radialGradient>
+    <radialGradient id="i-mglow"><stop offset="0" stop-color="#f5f0d0" stop-opacity=".5"/><stop offset=".4" stop-color="#9fb6e0" stop-opacity=".15"/><stop offset="1" stop-color="#9fb6e0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="i-fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa2c2" stop-opacity="0"/><stop offset="1" stop-color="#8fa2c2" stop-opacity=".4"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#i-sky)"/>${stars(170,3,800,300)}
+  <circle cx="600" cy="105" r="160" fill="url(#i-mglow)"/>
+  <circle cx="600" cy="105" r="46" fill="url(#i-moon)"/>
+  <circle cx="586" cy="94" r="8" fill="#cfc7a3" opacity=".5"/><circle cx="612" cy="118" r="11" fill="#cfc7a3" opacity=".4"/><circle cx="617" cy="88" r="5" fill="#cfc7a3" opacity=".5"/>
+  ${clouds}
+  ${bat('M-40 80 C150 40 350 140 520 70 S760 90 860 40',14,0)}${bat('M-40 140 C200 90 420 60 600 120 S800 60 860 100',17,4)}${bat('M860 60 C640 120 420 30 250 90 S50 50 -40 90',19,8)}
+  <path d="M0 382 Q200 360 400 378 T800 372 V450 H0Z" fill="#05060b"/>
+  <!-- Institut -->
+  <g fill="#06070d">
+    <rect x="90" y="300" width="90" height="85"/><path d="M93 302 A42 42 0 0 1 177 302Z"/>
+    <rect x="170" y="240" width="280" height="148"/><polygon points="158,243 310,172 462,243"/>
+    <rect x="230" y="188" width="15" height="40"/>
+    <rect x="380" y="140" width="58" height="248"/><polygon points="372,142 409,58 446,142"/>
+    <line x1="409" y1="58" x2="409" y2="36" stroke="#06070d" stroke-width="2"/><path d="M401 42 L417 38 L409 34Z"/>
+  </g>
+  <line x1="135" y1="262" x2="135" y2="302" stroke="#121624" stroke-width="3"/>
+  ${win}
+  <path d="M399 192 V176 a10 10 0 0 1 20 0 V192Z" fill="#ffcf6b" filter="url(#f-glow2)"><animate attributeName="opacity" values=".9;.4;1;.6;.9" dur="3.2s" repeatCount="indefinite"/></path>
+  <path d="M292 388 V350 a18 18 0 0 1 36 0 V388Z" fill="#020204"/><line x1="310" y1="388" x2="310" y2="336" stroke="#ffb54a" stroke-opacity=".35"/>
+  <!-- Bäume -->
+  <g stroke="#030407" fill="none" stroke-linecap="round">
+    <path d="M70 402 C72 340 60 300 75 250" stroke-width="10"/><path d="M73 305 C50 285 30 272 8 250" stroke-width="5"/><path d="M74 272 C95 242 110 232 132 205" stroke-width="4"/>
+    <path d="M75 252 C70 222 82 200 72 168" stroke-width="3"/><path d="M38 270 C34 252 20 246 14 230" stroke-width="2"/><path d="M118 220 C124 204 140 198 150 182" stroke-width="2"/><path d="M78 190 C92 180 96 170 106 160" stroke-width="2"/>
+  </g>
+  <g stroke="#030407" fill="none" stroke-linecap="round" transform="translate(800 0) scale(-1 1)">
+    <path d="M70 402 C75 350 55 310 68 262" stroke-width="9"/><path d="M68 300 C45 280 25 276 10 258" stroke-width="4"/><path d="M68 280 C92 255 108 240 126 220" stroke-width="4"/><path d="M68 262 C62 238 74 212 66 190" stroke-width="3"/><path d="M110 236 C118 222 128 214 140 204" stroke-width="2"/>
+  </g>
+  ${fence}${wisps}
+  <rect x="0" y="300" width="800" height="150" fill="url(#i-fog)"/>
+  <g filter="url(#f-blur20)" opacity=".5">
+    <ellipse cx="200" cy="400" rx="300" ry="30" fill="#8fa2c2"><animateTransform attributeName="transform" type="translate" values="-80 0;80 0;-80 0" dur="40s" repeatCount="indefinite"/></ellipse>
+    <ellipse cx="600" cy="420" rx="320" ry="28" fill="#8fa2c2"><animateTransform attributeName="transform" type="translate" values="60 0;-90 0;60 0" dur="52s" repeatCount="indefinite"/></ellipse>
+  </g>
+  ${VIG}</svg>`;
+}
+
+function sceneCorridor(){
+  const top=x=>x/330*160, bot=x=>450-x/330*210, dtop=x=>bot(x)-.72*(bot(x)-top(x));
+  const depths=[[.06,.27],[.06,.27],[.38,.54],[.38,.54],[.63,.74],[.63,.74]];
+  let doors='';
+  for(let i=0;i<6;i++){
+    const side=i%2?'R':'L',[t1,t2]=depths[i],xa=t1*330,xb=t2*330;
+    let pts=[[xa,dtop(xa)],[xb,dtop(xb)],[xb,bot(xb)],[xa,bot(xa)]]; if(side==='R') pts=pts.map(([x,y])=>[800-x,y]);
+    const st=S.solved[i]?'done':unlocked(i)?'open':'locked';
+    const col=st==='done'?'#d8b46a':st==='open'?'#7fd6ff':'#2a2016';
+    const cx=pts.reduce((a,p)=>a+p[0],0)/4, cy=pts.reduce((a,p)=>a+p[1],0)/4, fs=Math.max(10,(xb-xa)*.38);
+    doors+=`<g class="cdoor" data-room="${i}"><polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#1a110a" stroke="${col}" stroke-width="${st==='locked'?1:2.5}" ${st!=='locked'?'filter="url(#f-glow)"':''}>${st==='open'?'<animate attributeName="stroke-opacity" values="1;.4;1" dur="2.6s" repeatCount="indefinite"/>':''}</polygon>
+      <text x="${cx}" y="${cy}" text-anchor="middle" font-size="${fs.toFixed(0)}" fill="${col}" font-family="Georgia,serif" opacity="${st==='locked'?.5:1}">${ROMAN[i]}</text></g>`;
+  }
+  let tiles='';for(let k=-7;k<=7;k++){tiles+=`<line x1="${400+k*10}" y1="240" x2="${400+k*57}" y2="450" stroke="#000" stroke-opacity=".35"/>`;}
+  [250,270,300,345,410].forEach(y=>{tiles+=`<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="#000" stroke-opacity=".25"/>`;});
+  const all=allSolved();
+  return `${SVG0}<defs>
+    <linearGradient id="c-wl" x1="0" x2="1"><stop offset="0" stop-color="#1c1610"/><stop offset="1" stop-color="#07060a"/></linearGradient>
+    <linearGradient id="c-wr" x1="1" x2="0"><stop offset="0" stop-color="#1c1610"/><stop offset="1" stop-color="#07060a"/></linearGradient>
+    <linearGradient id="c-fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#231a12"/><stop offset="1" stop-color="#060508"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#050408"/>
+  <polygon points="0,0 800,0 470,160 330,160" fill="#08070b"/>
+  <polygon points="0,0 330,160 330,240 0,450" fill="url(#c-wl)"/><polygon points="800,0 470,160 470,240 800,450" fill="url(#c-wr)"/>
+  <polygon points="0,450 800,450 470,240 330,240" fill="url(#c-fl)"/>${tiles}
+  <rect x="330" y="160" width="140" height="80" fill="#020205"/>
+  <circle cx="400" cy="205" r="60" fill="url(#${all?'g-warm':'g-cyan'})" opacity="${all?1:.4}"><animate attributeName="opacity" values="${all?'1;.6;1':'.4;.2;.4'}" dur="4s" repeatCount="indefinite"/></circle>
+  <g class="cdoor" data-room="v"><circle cx="400" cy="205" r="30" fill="#1b2026" stroke="${all?'#d8b46a':'#3a4450'}" stroke-width="3"/><circle cx="400" cy="205" r="9" fill="none" stroke="${all?'#d8b46a':'#3a4450'}" stroke-width="2"/>
+    <g stroke="${all?'#d8b46a':'#3a4450'}" stroke-width="2">${[0,60,120].map(a=>`<line x1="${400+18*Math.cos(a*Math.PI/180)}" y1="${205+18*Math.sin(a*Math.PI/180)}" x2="${400-18*Math.cos(a*Math.PI/180)}" y2="${205-18*Math.sin(a*Math.PI/180)}"/>`).join('')}</g></g>
+  ${doors}
+  ${[[160,70],[640,70],[400,138]].map(([x,y],i)=>`<line x1="${x}" y1="${i===2?160:0}" x2="${x}" y2="${y}" stroke="#222" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${i===2?28:60}" fill="url(#g-warm)"><animate attributeName="opacity" values="1;.55;1;.8;.3;1" dur="${3+i}s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y+4}" r="${i===2?3:5}" fill="#ffcf6b"/>`).join('')}
+  <g filter="url(#f-blur20)" opacity=".35"><ellipse cx="400" cy="430" rx="420" ry="30" fill="#8fa2c2"><animateTransform attributeName="transform" type="translate" values="-50 0;50 0;-50 0" dur="30s" repeatCount="indefinite"/></ellipse></g>
+  ${VIG}</svg>`;
+}
+
+function sceneLibrary(){
+  const r=rng(11),pal=['#4a1f1f','#2d3b2a','#3b2a1a','#1f2a3d','#5a4a2a','#3d1f33','#2a2a2a','#442818'];
+  let books='';
+  [135,255,375].forEach(yb=>{let x=46;while(x<750){const w=11+r()*15,h=72+r()*30,c=pal[Math.floor(r()*pal.length)];
+    if(r()<.07){x+=w*1.5;continue;}const lean=r()<.08;
+    books+=`<g${lean?` transform="rotate(${(-6-r()*6).toFixed(1)} ${(x+w).toFixed(1)} ${yb})"`:''}><rect x="${x.toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"/>
+      <rect x="${x.toFixed(1)}" y="${(yb-h+8).toFixed(1)}" width="${w.toFixed(1)}" height="2" fill="#b8893a" opacity=".55"/><rect x="${x.toFixed(1)}" y="${(yb-14).toFixed(1)}" width="${w.toFixed(1)}" height="2" fill="#b8893a" opacity=".45"/>
+      <rect x="${x.toFixed(1)}" y="${(yb-h).toFixed(1)}" width="2.5" height="${h.toFixed(1)}" fill="#000" opacity=".35"/></g>`;
+    x+=w+1+(lean?6:0);}});
+  let boards='';[135,255,375].forEach(y=>{boards+=`<rect x="30" y="${y}" width="740" height="12" fill="#3b2512"/><rect x="30" y="${y}" width="740" height="2" fill="#6b4a2a"/>`;});
+  const sym=(t,x,y,d)=>`<text x="${x}" y="${y}" font-size="20" font-style="italic" fill="#bff3ff" font-family="Georgia,serif" filter="url(#f-glow)" text-anchor="middle"><tspan>${t}</tspan><animate attributeName="opacity" values="0;.8;0" dur="${d}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -30" dur="${d}s" repeatCount="indefinite"/></text>`;
+  return `${SVG0}<defs><linearGradient id="lb-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c140e"/><stop offset="1" stop-color="#0a0706"/></linearGradient></defs>
+  <rect width="800" height="450" fill="url(#lb-wall)"/>
+  <rect x="22" y="14" width="756" height="14" fill="#2b1a0c"/><rect x="22" y="14" width="16" height="380" fill="#2b1a0c"/><rect x="762" y="14" width="16" height="380" fill="#2b1a0c"/>
+  ${books}${boards}
+  <rect width="800" height="450" fill="#000" opacity=".25"/>
+  <circle cx="400" cy="330" r="230" fill="url(#g-cyan)" opacity=".35"><animate attributeName="opacity" values=".35;.2;.35" dur="5s" repeatCount="indefinite"/></circle>
+  <path d="M340 452 L362 362 L438 362 L460 452Z" fill="#1d120a"/><path d="M318 366 L482 366 L470 340 L330 340Z" fill="#2e1d10"/>
+  <path d="M334 342 Q366 328 400 340 Q434 328 466 342 L461 352 Q430 340 400 352 Q370 340 339 352Z" fill="#d9cba3"/>
+  <g stroke="#8a7a55" stroke-width=".8" opacity=".6">${[0,1,2,3].map(k=>`<line x1="${348+k*3}" y1="${341+k*2}" x2="${392}" y2="${345+k*2}"/><line x1="${408}" y1="${345+k*2}" x2="${452-k*3}" y2="${341+k*2}"/>`).join('')}</g>
+  <text x="400" y="300" text-anchor="middle" font-size="58" font-style="italic" fill="#dffaff" font-family="Georgia,serif" filter="url(#f-glow2)">e<animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="4s" repeatCount="indefinite"/></text>
+  ${sym('2ˣ',330,300,6)}${sym('ln',470,290,7)}${sym('∞',360,250,8)}${sym('bˣ',445,240,9)}
+  ${candle(110,450,70)}${candle(690,450,58)}
+  ${cobweb(false)}${cobweb(true)}${VIG}</svg>`;
+}
+
+function sceneMirrors(){
+  const M=[{cx:170,cy:215,rx:88,ry:128,f:x=>Math.exp(x)},{cx:400,cy:200,rx:105,ry:150,f:x=>Math.exp(-x)},{cx:630,cy:215,rx:88,ry:128,f:x=>-Math.exp(x)+3}];
+  let s=`${SVG0}<defs>
+    <radialGradient id="mr-bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2a1a44"/><stop offset=".6" stop-color="#0f0a1c"/><stop offset="1" stop-color="#040308"/></radialGradient>
+    <radialGradient id="mr-glass" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#7d93b8"/><stop offset=".5" stop-color="#26304a"/><stop offset="1" stop-color="#0b0f1c"/></radialGradient>
+    <linearGradient id="mr-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1226"/><stop offset="1" stop-color="#050308"/></linearGradient>
+    <linearGradient id="mr-streak" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    ${M.map((m,i)=>`<clipPath id="mr-c${i}"><ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx}" ry="${m.ry}"/></clipPath>`).join('')}
+  </defs><rect width="800" height="450" fill="url(#mr-bg)"/>
+  ${Array.from({length:20},(_,k)=>`<line x1="${k*42}" y1="0" x2="${k*42}" y2="385" stroke="#b48cff" stroke-opacity=".04" stroke-width="14"/>`).join('')}
+  <polygon points="0,385 800,385 800,450 0,450" fill="url(#mr-floor)"/>`;
+  M.forEach((m,i)=>{
+    let d='',pen=false;for(let k=0;k<=120;k++){const x=-2.7+5.4*k/120,y=m.f(x);const px=m.cx+x*(m.rx/2.6),py=m.cy-y*(m.ry/4.5);if(py<m.cy-m.ry*1.5||py>m.cy+m.ry*1.5){pen=false;continue;}d+=(pen?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);pen=true;}
+    s+=`<ellipse cx="${m.cx}" cy="${m.cy+m.ry+42}" rx="${m.rx}" ry="10" fill="#7fd6ff" opacity=".07"/>
+    <ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx+20}" ry="${m.ry+20}" fill="none" stroke="#5a3e14" stroke-width="3"/>
+    <ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx}" ry="${m.ry}" fill="url(#mr-glass)"/>
+    <g clip-path="url(#mr-c${i})"><line x1="${m.cx-m.rx}" y1="${m.cy}" x2="${m.cx+m.rx}" y2="${m.cy}" stroke="#fff" stroke-opacity=".15"/><line x1="${m.cx}" y1="${m.cy-m.ry}" x2="${m.cx}" y2="${m.cy+m.ry}" stroke="#fff" stroke-opacity=".15"/>
+      <path d="${d}" fill="none" stroke="#9fe8ff" stroke-width="2.6" filter="url(#f-glow)"/>
+      <rect x="${m.cx-m.rx-80}" y="${m.cy-m.ry}" width="45" height="${2*m.ry}" fill="url(#mr-streak)" transform="skewX(-15)"><animate attributeName="x" values="${m.cx-m.rx-120};${m.cx+m.rx+60}" dur="${6+i}s" begin="${i*2}s" repeatCount="indefinite"/></rect></g>
+    <ellipse cx="${m.cx}" cy="${m.cy}" rx="${m.rx+10}" ry="${m.ry+10}" fill="none" stroke="url(#g-gold)" stroke-width="13"/>
+    <circle cx="${m.cx}" cy="${m.cy-m.ry-26}" r="10" fill="url(#g-gold)"/><circle cx="${m.cx}" cy="${m.cy+m.ry+26}" r="7" fill="url(#g-gold)"/>`;
+  });
+  s+=`<g opacity="0"><animate attributeName="opacity" values="0;0;0;.6;.2;.5;0;0" dur="13s" repeatCount="indefinite"/>
+      <ellipse cx="400" cy="180" rx="40" ry="54" fill="#dfe9ff" opacity=".3" filter="url(#f-blur)"/>
+      <ellipse cx="386" cy="172" rx="7" ry="10" fill="#000"/><ellipse cx="414" cy="172" rx="7" ry="10" fill="#000"/><ellipse cx="400" cy="202" rx="7" ry="12" fill="#000" opacity=".8"/></g>
+    <line x1="285" y1="390" x2="285" y2="320" stroke="url(#g-gold)" stroke-width="4"/>${flame(285,306,.7)}
+    <line x1="515" y1="390" x2="515" y2="320" stroke="url(#g-gold)" stroke-width="4"/>${flame(515,306,.7)}
+    ${VIG}</svg>`;
+  return s;
+}
+
+function sceneObservatory(){
+  const f=x=>-2*Math.exp(.5*x)+8,X=x=>400+x*40,Y=y=>215-y*16;
+  const xs=[-4.5,-3,-1.8,-.8,0,.9,1.7,2.3,2.77,3.15];
+  const cons=xs.map(x=>[X(x),Y(f(x))]);
+  return `${SVG0}<defs>
+    <linearGradient id="ob-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05081c"/><stop offset=".7" stop-color="#121a3d"/><stop offset="1" stop-color="#1d1840"/></linearGradient>
+    <radialGradient id="ob-n1"><stop offset="0" stop-color="#a45cff" stop-opacity=".45"/><stop offset="1" stop-color="#a45cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ob-n2"><stop offset="0" stop-color="#3fe0d0" stop-opacity=".35"/><stop offset="1" stop-color="#3fe0d0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ob-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2c27a"/><stop offset=".5" stop-color="#8a6424"/><stop offset="1" stop-color="#3d2a10"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ob-sky)"/>
+  <ellipse cx="330" cy="160" rx="230" ry="120" fill="url(#ob-n1)"><animate attributeName="opacity" values="1;.6;1" dur="9s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="520" cy="100" rx="180" ry="90" fill="url(#ob-n2)"><animate attributeName="opacity" values=".7;1;.7" dur="11s" repeatCount="indefinite"/></ellipse>
+  ${stars(240,21,800,420)}
+  <line x1="240" y1="${Y(8)}" x2="560" y2="${Y(8)}" stroke="#bff3ff" stroke-opacity=".25" stroke-dasharray="4 6"/>
+  <polyline points="${cons.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#bff3ff" stroke-opacity=".35" stroke-dasharray="3 5"/>
+  ${cons.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%3===0?3.2:2.3}" fill="#fff" filter="url(#f-glow2)"><animate attributeName="opacity" values="1;.5;1" dur="${2+i%4}s" repeatCount="indefinite"/></circle>`).join('')}
+  <g opacity="0"><line x1="0" y1="0" x2="-70" y2="-22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="260 40;560 140;560 140" keyTimes="0;.12;1" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.03;.12;1" dur="9s" repeatCount="indefinite"/></g>
+  <path fill-rule="evenodd" d="M0 0H800V450H0Z M240 400 V170 Q400 -30 560 170 V400Z" fill="#06070d"/>
+  <path d="M240 400 V170 Q400 -30 560 170 V400" fill="none" stroke="#5a4520" stroke-width="4"/>
+  <g stroke="#12151f" stroke-width="7">${[40,110,180].map(x=>`<line x1="${x}" y1="0" x2="${x+20}" y2="450"/><line x1="${800-x}" y1="0" x2="${780-x}" y2="450"/>`).join('')}</g>
+  <rect x="0" y="400" width="800" height="50" fill="#0b0a12"/>
+  <g stroke="#1a140d" stroke-width="7" stroke-linecap="round"><line x1="480" y1="330" x2="425" y2="432"/><line x1="480" y1="330" x2="482" y2="440"/><line x1="480" y1="330" x2="540" y2="432"/></g>
+  <g transform="translate(480 330) rotate(-38)">
+    <rect x="-40" y="-15" width="250" height="30" rx="4" fill="url(#ob-brass)"/><rect x="200" y="-20" width="42" height="40" rx="3" fill="#a98a4a"/>
+    <rect x="-66" y="-8" width="28" height="16" fill="#6b5226"/><rect x="60" y="-16" width="7" height="32" fill="#3d2a10"/><rect x="140" y="-16" width="7" height="32" fill="#3d2a10"/>
+    <ellipse cx="242" cy="0" rx="4" ry="18" fill="#bff3ff" opacity=".6" filter="url(#f-glow)"/></g>
+  <circle cx="480" cy="330" r="13" fill="#2a2118" stroke="#5a4520" stroke-width="2"/>
+  ${candle(150,420,45)}
+  ${VIG}</svg>`;
+}
+
+function sceneArchive(){
+  const r=rng(5);let edge=[];
+  for(let x=230;x<=570;x+=17)edge.push([x,285+r()*7]);for(let y=285;y<=430;y+=15)edge.push([570+r()*7,y]);
+  for(let x=570;x>=230;x-=17)edge.push([x,430-r()*7]);for(let y=430;y>=285;y-=15)edge.push([230-r()*7,y]);
+  const ox=330,oy=410,ux=40,uy=6,F=x=>2*Math.pow(3,x);
+  let cur='';for(let k=0;k<=60;k++){const x=-2.3+4.45*k/60,px=ox+x*ux,py=oy-F(x)*uy;if(py<290)break;cur+=(k?'L':'M')+px.toFixed(1)+' '+py.toFixed(1);}
+  let grid='';for(let x=250;x<=560;x+=20)grid+=`<line x1="${x}" y1="292" x2="${x}" y2="424" stroke="#7a5f35" stroke-opacity=".3"/>`;for(let y=296;y<=424;y+=18)grid+=`<line x1="238" y1="${y}" x2="564" y2="${y}" stroke="#7a5f35" stroke-opacity=".3"/>`;
+  let scrolls='';for(let i=0;i<8;i++)for(let j=0;j<6;j++){const x=50+i*21,y=60+j*22;scrolls+=`<circle cx="${x}" cy="${y}" r="9" fill="#c9b27e" stroke="#6b5530"/><circle cx="${x}" cy="${y}" r="3" fill="#6b5530"/><circle cx="${800-x}" cy="${y}" r="9" fill="#c9b27e" stroke="#6b5530"/><circle cx="${800-x}" cy="${y}" r="3" fill="#6b5530"/>`;}
+  return `${SVG0}<defs>
+    <linearGradient id="ar-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e150d"/><stop offset="1" stop-color="#0a0705"/></linearGradient>
+    <radialGradient id="ar-par" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#e6d3a3"/><stop offset=".8" stop-color="#b59a63"/><stop offset="1" stop-color="#6e5228"/></radialGradient>
+    <linearGradient id="ar-tab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2412"/><stop offset="1" stop-color="#140c06"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ar-wall)"/>
+  <rect x="30" y="40" width="190" height="160" fill="#120c07" stroke="#3b2512" stroke-width="6"/><rect x="580" y="40" width="190" height="160" fill="#120c07" stroke="#3b2512" stroke-width="6"/>
+  ${scrolls}
+  <rect width="800" height="450" fill="#000" opacity=".3"/>
+  <polygon points="60,290 740,290 800,450 0,450" fill="url(#ar-tab)"/>
+  <circle cx="400" cy="350" r="260" fill="url(#g-warm)"/>
+  <g transform="rotate(-3 400 360)">
+    <polygon points="${edge.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="url(#ar-par)" stroke="#4a2f14" stroke-width="2"/>
+    ${grid}
+    <line x1="236" y1="${oy}" x2="566" y2="${oy}" stroke="#3a2410" stroke-width="1.5"/><line x1="${ox}" y1="426" x2="${ox}" y2="290" stroke="#3a2410" stroke-width="1.5"/>
+    <path d="${cur}" fill="none" stroke="#5a2d0e" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <circle cx="${ox+ux}" cy="${oy-6*uy}" r="4" fill="#8b1a1a"/><text x="${ox+ux+7}" y="${oy-6*uy+4}" font-size="13" fill="#5a1a0a" font-family="Georgia,serif" font-style="italic">P</text>
+    <circle cx="${ox+2*ux}" cy="${oy-18*uy}" r="4" fill="#8b1a1a"/><text x="${ox+2*ux+7}" y="${oy-18*uy+4}" font-size="13" fill="#5a1a0a" font-family="Georgia,serif" font-style="italic">Q</text>
+    <g transform="translate(515 335)" fill="#5a3d1e" opacity=".75"><polygon points="0,-28 5,-5 28,0 5,5 0,28 -5,5 -28,0 -5,-5"/><circle r="3" fill="#e6d3a3"/></g>
+    <text x="255" y="306" font-size="12" fill="#4a2f14" font-family="Georgia,serif" font-style="italic">f(x) = ?</text>
+  </g>
+  <g><rect x="80" y="372" width="130" height="18" rx="9" fill="#cdb886" transform="rotate(-8 140 380)"/><ellipse cx="80" cy="390" rx="5" ry="9" fill="#8a7448" transform="rotate(-8 140 380)"/>
+     <rect x="100" y="398" width="120" height="16" rx="8" fill="#bfa975" transform="rotate(4 160 405)"/></g>
+  <path d="M630 405 q-8 -2 -8 -18 q0 -10 10 -12 h18 q10 2 10 12 q0 16 -8 18Z" fill="#101418" stroke="#3a4450"/><rect x="636" y="366" width="18" height="10" fill="#1a2028"/>
+  <path d="M646 368 C665 330 690 300 735 262 C720 300 690 330 650 366Z" fill="#e8e2d0" opacity=".85"/>
+  ${candle(705,440,55)}
+  ${VIG}</svg>`;
+}
+
+function sceneLab(){
+  const jars=[['ln','#7dffb2'],['lg','#ffd36b'],['log₂','#c98cff'],['eˣ','#7fd6ff'],['2ˣ','#ff8a6b'],['?','#a0a0a0']];
+  const bub=(x,y,d,b)=>`<circle cx="${x}" cy="${y}" r="${2+Math.random()*3}" fill="#c8ffe0" opacity=".8"><animate attributeName="cy" values="${y};${y-80}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`;
+  return `${SVG0}<defs>
+    <pattern id="lab-br" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#17191e"/><path d="M0 0H60M0 15H60M30 0V15M0 15V30M60 15V30" stroke="#0a0b0e" stroke-width="2"/></pattern>
+    <radialGradient id="lab-gl" cx=".5" cy=".35"><stop offset="0" stop-color="#b8ffd4"/><stop offset="1" stop-color="#1d8a4f"/></radialGradient>
+    <clipPath id="lab-fc"><circle cx="240" cy="285" r="52"/></clipPath>
+  </defs>
+  <rect width="800" height="450" fill="url(#lab-br)"/><rect width="800" height="450" fill="#000" opacity=".4"/>
+  <circle cx="240" cy="280" r="230" fill="url(#g-green)"><animate attributeName="opacity" values="1;.7;1" dur="3s" repeatCount="indefinite"/></circle>
+  <circle cx="420" cy="300" r="150" fill="url(#g-violet)"/>
+  <rect x="110" y="150" width="590" height="10" fill="#3a2412"/>
+  ${jars.map(([t,c],i)=>{const x=130+i*95;return `<rect x="${x}" y="82" width="54" height="68" rx="7" fill="rgba(160,200,220,.1)" stroke="rgba(200,230,255,.35)"/><rect x="${x+3}" y="112" width="48" height="35" rx="5" fill="${c}" opacity=".35"/><rect x="${x+4}" y="74" width="46" height="10" rx="2" fill="#2a1d10"/><rect x="${x+8}" y="96" width="38" height="20" fill="#d9cba3"/><text x="${x+27}" y="111" text-anchor="middle" font-size="13" fill="#2a1d0d" font-family="Georgia,serif" font-style="italic">${t}</text>`;}).join('')}
+  <rect x="60" y="340" width="680" height="16" fill="#3a2412"/><rect x="80" y="356" width="14" height="94" fill="#24160b"/><rect x="706" y="356" width="14" height="94" fill="#24160b"/>
+  <!-- Rundkolben -->
+  <rect x="228" y="190" width="24" height="50" fill="rgba(200,240,255,.1)" stroke="rgba(220,240,255,.45)"/>
+  <g clip-path="url(#lab-fc)"><rect x="180" y="272" width="120" height="80" fill="url(#lab-gl)"/>${bub(225,330,2.2,0)}${bub(250,335,2.8,.7)}${bub(238,325,1.9,1.3)}${bub(260,330,2.5,.3)}${bub(215,335,3,1.6)}</g>
+  <circle cx="240" cy="285" r="52" fill="rgba(200,240,255,.08)" stroke="rgba(220,240,255,.5)" stroke-width="2"/>
+  <ellipse cx="222" cy="262" rx="12" ry="7" fill="#fff" opacity=".25"/>
+  <g filter="url(#f-blur)">${[0,1.5,3].map(b=>`<ellipse cx="240" cy="180" rx="14" ry="10" fill="#9effc4" opacity="0"><animate attributeName="cy" values="185;40" dur="4.5s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="rx" values="10;40" dur="4.5s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0" dur="4.5s" begin="${b}s" repeatCount="indefinite"/></ellipse>`).join('')}</g>
+  <line x1="220" y1="340" x2="260" y2="340" stroke="#555" stroke-width="3"/>${flame(240,338,.45)}
+  <!-- Erlenmeyer -->
+  <path d="M428 300 L452 300 L478 338 L402 338Z" fill="#b46bff" opacity=".75"/>
+  <path d="M428 222 V268 L392 338 H488 L452 268 V222Z" fill="rgba(200,240,255,.07)" stroke="rgba(220,240,255,.5)" stroke-width="2"/>
+  ${[0,.8].map(b=>`<circle cx="440" cy="330" r="3" fill="#e9d2ff"><animate attributeName="cy" values="332;300" dur="1.8s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.8s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}
+  <!-- Reagenzgläser -->
+  <rect x="555" y="300" width="125" height="10" fill="#3a2412"/><rect x="560" y="330" width="115" height="10" fill="#3a2412"/>
+  ${['#ff6b6b','#ffd36b','#6bd6ff','#9cff6b'].map((c,i)=>`<rect x="${570+i*28}" y="262" width="14" height="76" rx="7" fill="rgba(200,240,255,.08)" stroke="rgba(220,240,255,.45)"/><rect x="${571.5+i*28}" y="${300-i*6}" width="11" height="${36+i*6}" rx="5" fill="${c}" opacity=".7" filter="url(#f-glow)"/>`).join('')}
+  <!-- Schädel -->
+  <g transform="translate(130 300)"><circle r="26" fill="#d8cfb8"/><rect x="-14" y="14" width="28" height="22" rx="5" fill="#d8cfb8"/>
+    <ellipse cx="-10" cy="0" rx="7" ry="8" fill="#1a1410"/><ellipse cx="10" cy="0" rx="7" ry="8" fill="#1a1410"/><path d="M0 8 l-4 8 h8z" fill="#1a1410"/>
+    <g stroke="#1a1410" stroke-width="1.5">${[-8,-3,2,7].map(x=>`<line x1="${x}" y1="28" x2="${x}" y2="36"/>`).join('')}</g>
+    <circle cx="-10" cy="0" r="2" fill="#7dffb2"><animate attributeName="opacity" values="0;0;1;0;0" dur="7s" repeatCount="indefinite"/></circle><circle cx="10" cy="0" r="2" fill="#7dffb2"><animate attributeName="opacity" values="0;0;1;0;0" dur="7s" repeatCount="indefinite"/></circle></g>
+  ${candle(720,340,40)}
+  ${cobweb(false)}${VIG}</svg>`;
+}
+
+function sceneClock(){
+  const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  return `${SVG0}<defs><radialGradient id="ck-bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1f1812"/><stop offset="1" stop-color="#050406"/></radialGradient>
+    <radialGradient id="ck-face" cx=".45" cy=".4"><stop offset="0" stop-color="#e8dcc0"/><stop offset="1" stop-color="#a89470"/></radialGradient></defs>
+  <rect width="800" height="450" fill="url(#ck-bg)"/>
+  <g opacity=".55">${gear(110,110,90,14,'#2a2316',60)}${gear(232,52,55,10,'#231d12',36,true)}${gear(700,330,115,16,'#2a2316',80)}${gear(650,85,62,11,'#211b11',40,true)}${gear(95,385,72,12,'#211b11',50,true)}</g>
+  <circle cx="400" cy="180" r="190" fill="url(#g-warm)"/>
+  <path d="M300 452 V125 Q400 25 500 125 V452Z" fill="url(#g-wood)" stroke="#6b4c1c" stroke-width="2"/>
+  <circle cx="400" cy="170" r="86" fill="url(#ck-face)" stroke="url(#g-gold)" stroke-width="9"/><circle cx="400" cy="170" r="73" fill="none" stroke="#5a4520"/>
+  ${R.map((t,i)=>{const a=(i*30-90)*Math.PI/180;return `<text x="${(400+62*Math.cos(a)).toFixed(1)}" y="${(174+62*Math.sin(a)).toFixed(1)}" text-anchor="middle" font-size="12" fill="#2a1d0d" font-family="Georgia,serif">${t}</text>`;}).join('')}
+  <line x1="400" y1="170" x2="400" y2="128" stroke="#1a120a" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 400 170" to="360 400 170" dur="720s" repeatCount="indefinite"/></line>
+  <line x1="400" y1="170" x2="400" y2="110" stroke="#1a120a" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="200 400 170" to="560 400 170" dur="60s" repeatCount="indefinite"/></line>
+  <circle cx="400" cy="170" r="6" fill="url(#g-gold)"/>
+  <rect x="355" y="275" width="90" height="160" fill="#050407" stroke="url(#g-gold)" stroke-width="3"/>
+  <g><line x1="400" y1="270" x2="400" y2="395" stroke="url(#g-gold)" stroke-width="3"/><circle cx="400" cy="400" r="18" fill="url(#g-gold)" filter="url(#f-glow)"/>
+    <animateTransform attributeName="transform" type="rotate" values="-13 400 270;13 400 270;-13 400 270" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="2s" repeatCount="indefinite"/></g>
+  <g transform="translate(630 0)"><rect x="-32" y="268" width="64" height="8" fill="#6b4c1c"/><rect x="-32" y="410" width="64" height="8" fill="#6b4c1c"/>
+    <path d="M-25 276 L25 276 L3 342 L25 410 L-25 410 L-3 342Z" fill="rgba(200,220,255,.1)" stroke="rgba(220,235,255,.45)" stroke-width="1.5"/>
+    <path d="M-16 296 L16 296 L2 336 L-2 336Z" fill="#d8b46a" opacity=".85"/><path d="M-22 408 Q0 372 22 408Z" fill="#d8b46a" opacity=".85"/>
+    <line x1="0" y1="338" x2="0" y2="400" stroke="#d8b46a" stroke-width="1.5" stroke-dasharray="2 3"><animate attributeName="stroke-dashoffset" values="0;-10" dur=".6s" repeatCount="indefinite"/></line></g>
+  ${candle(170,440,62)}
+  ${VIG}</svg>`;
+}
+
+function sceneVault(){
+  const ring=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;ring.push(`<circle cx="${(400+162*Math.cos(a)).toFixed(1)}" cy="${(225+162*Math.sin(a)).toFixed(1)}" r="6" fill="#c8ced5" stroke="#555"/>`);}
+  const slots=ROOMS.map((R,k)=>{const a=(-90+k*60)*Math.PI/180,x=400+92*Math.cos(a),y=225+92*Math.sin(a);
+    return `<rect x="${(x-16).toFixed(1)}" y="${(y-20).toFixed(1)}" width="32" height="40" rx="4" fill="#050608" stroke="#7fd6ff" stroke-opacity=".6"/><text x="${x.toFixed(1)}" y="${(y+9).toFixed(1)}" text-anchor="middle" font-size="25" fill="#bff3ff" font-family="Georgia,serif" filter="url(#f-glow)">${S.solved[k]?R.frag:'?'}</text>`;}).join('');
+  let riv='';for(let x=25;x<800;x+=50)for(let y=25;y<450;y+=50)riv+=`<circle cx="${x}" cy="${y}" r="2.5" fill="#3a4250"/>`;
+  return `${SVG0}<defs>
+    <radialGradient id="vt-st" cx=".4" cy=".35"><stop offset="0" stop-color="#a7b0ba"/><stop offset=".55" stop-color="#4a525c"/><stop offset="1" stop-color="#1d2228"/></radialGradient>
+    <linearGradient id="vt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f25"/><stop offset="1" stop-color="#090a0d"/></linearGradient>
+    <path id="vt-arc" d="M400 225 m-136 0 a136 136 0 1 1 272 0 a136 136 0 1 1 -272 0"/>
+  </defs>
+  <rect width="800" height="450" fill="url(#vt-wall)"/>${riv}
+  <circle cx="400" cy="225" r="240" fill="url(#g-cyan)" opacity=".3"><animate attributeName="opacity" values=".3;.15;.3" dur="4s" repeatCount="indefinite"/></circle>
+  <circle cx="400" cy="225" r="188" fill="#0b0d10"/>
+  <g id="vault-door">
+    <circle cx="400" cy="225" r="176" fill="url(#vt-st)" stroke="#2b3138" stroke-width="6"/>${ring.join('')}
+    <circle cx="400" cy="225" r="150" fill="none" stroke="#2b3138" stroke-width="3"/>
+    <text font-size="11" fill="#7fd6ff" opacity=".6" letter-spacing="3" font-family="Georgia,serif"><textPath href="#vt-arc">· e · ln · lg · log₂ · eˣ · bˣ · e · ln · lg · log₂ · eˣ · bˣ · e · ln · lg · log₂ · eˣ ·</textPath></text>
+    <circle cx="400" cy="225" r="120" fill="url(#vt-st)" stroke="#1d2228" stroke-width="4"/>
+    ${slots}
+    <g id="vault-wheel">${[0,60,120].map(a=>{const c=Math.cos(a*Math.PI/180)*50,s=Math.sin(a*Math.PI/180)*50;return `<line x1="${400+c}" y1="${225+s}" x2="${400-c}" y2="${225-s}" stroke="#c8ced5" stroke-width="7" stroke-linecap="round"/><circle cx="${400+c}" cy="${225+s}" r="7" fill="#d8b46a"/><circle cx="${400-c}" cy="${225-s}" r="7" fill="#d8b46a"/>`;}).join('')}
+      <circle cx="400" cy="225" r="20" fill="url(#g-gold)"/></g>
+  </g>
+  ${VIG}</svg>`;
+}
+
+function shard(d){return `<svg viewBox="0 0 200 240" class="shard"><defs><linearGradient id="sh-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#7fd6ff"/><stop offset="1" stop-color="#2a5d8a"/></linearGradient></defs>
+  <circle cx="100" cy="120" r="98" fill="url(#g-cyan)"/><polygon points="100,15 152,70 140,190 95,228 52,176 48,74" fill="url(#sh-g)" opacity=".9" stroke="#e8fbff" stroke-width="2"/>
+  <polyline points="100,15 92,118 95,228" fill="none" stroke="#fff" stroke-opacity=".5"/><polyline points="48,74 92,118 152,70" fill="none" stroke="#fff" stroke-opacity=".35"/>
+  <text x="100" y="146" text-anchor="middle" font-size="74" fill="#08121e" font-family="Georgia,serif" font-weight="bold">${d}</text></svg>`;}
+
+/* ============ Rätsel-Daten (BPE 4.1 – 4.6) ============ */
+const ROOMS=[
+{name:'Die Bibliothek der Basen',bpe:'4.1',frag:'8',scene:sceneLibrary,
+ topic:'Exponentialfunktionen erkennen · Eulersche Zahl e · Darstellung zur Basis e',
+ story:['Die Bibliothek des Professors.','Tausende Bücher – und doch wachsen nur wenige von ihnen wirklich.','Findet die wahren Exponentialfunktionen, und das Buch der Basen wird sich euch öffnen.'],
+ puzzles:[
+  {type:'multi',title:'Die wachsenden Bücher',
+   prompt:`<p>Auf den Buchrücken stehen Funktionsterme. Nur Bücher mit einer <b>Exponentialfunktion</b> lassen sich aus dem Regal ziehen. Wählt <b>alle</b> passenden Bücher aus.</p>`,
+   items:[{t:`f(x) = ${P(3,'x')}`,c:1},{t:`f(x) = ${P('x',3)}`,c:0},{t:`f(x) = ${P('0,5','x')}`,c:1},{t:`f(x) = ${P(1,'x')}`,c:0},
+          {t:`f(x) = ${P('(−2)','x')}`,c:0},{t:`f(x) = ${E('x')}`,c:1},{t:`f(x) = ${P('(1/e)','x')}`,c:1},{t:'f(x) = √x',c:0}],
+   hint:`Bei einer Exponentialfunktion f(x) = b<sup>x</sup> steht die Variable <b>im Exponenten</b>. Für die Basis gilt b &gt; 0 und b ≠ 1.`,
+   explain:`Exponentialfunktionen sind 3<sup>x</sup>, 0,5<sup>x</sup>, e<sup>x</sup> und (1/e)<sup>x</sup> = e<sup>−x</sup>.<br>
+     x<sup>3</sup> und √x sind Potenzfunktionen (x steht in der Basis). 1<sup>x</sup> = 1 ist konstant, deshalb ist b = 1 ausgeschlossen.
+     (−2)<sup>x</sup> ist z. B. für x = 0,5 nicht definiert, deshalb muss b &gt; 0 gelten.`},
+  {type:'mc',title:'Das Buch der Zinsen',
+   prompt:`<p>Im Buch der Zinsen hat der Professor notiert: 1 € wird ein Jahr lang zu 100 % verzinst – aber die Zinsen werden immer häufiger gutgeschrieben:</p>
+     <table class="tbl"><tr><th>Verzinsung</th><th>Kapital nach 1 Jahr</th></tr>
+     <tr><td>jährlich</td><td>(1 + 1)<sup>1</sup> = 2</td></tr><tr><td>halbjährlich</td><td>(1 + 1/2)<sup>2</sup> = 2,25</td></tr>
+     <tr><td>monatlich</td><td>(1 + 1/12)<sup>12</sup> ≈ 2,6130</td></tr><tr><td>täglich</td><td>(1 + 1/365)<sup>365</sup> ≈ 2,7146</td></tr></table>
+     <p>Gegen welchen Wert strebt das Kapital bei <b>stetiger Verzinsung</b>?</p>`,
+   options:['≈ 3,1416','≈ 2,7183','≈ 2,4142','Das Kapital wächst über alle Grenzen.'],answer:1,
+   hint:'Die Zuwächse werden immer kleiner – das Kapital wächst also nicht ins Unendliche. Gesucht ist die besondere Basis der natürlichen Exponentialfunktion.',
+   explain:`(1 + 1/n)<sup>n</sup> strebt für n → ∞ gegen die <b>Eulersche Zahl e ≈ 2,71828</b>.<br>
+     Die Basis e ist besonders: Bei f(x) = e<sup>x</sup> ist die Steigung an jeder Stelle genauso groß wie der Funktionswert. Das macht e<sup>x</sup> in der Differentialrechnung so wichtig.`},
+  {type:'num',title:'Das Schloss der Basen',
+   prompt:`<p>Das letzte Buch ist mit einem Messingschloss verriegelt. Darauf steht:</p><blockquote>Jede Exponentialfunktion lässt sich zur Basis e schreiben.</blockquote><p>Bestimmt jeweils k (auf zwei Nachkommastellen).</p>`,
+   fields:[{label:`2<sup>x</sup> = e<sup>k·x</sup> &nbsp;⇒&nbsp; k ≈`,ans:Math.log(2),tol:.006},{label:`0,5<sup>x</sup> = e<sup>k·x</sup> &nbsp;⇒&nbsp; k ≈`,ans:Math.log(.5),tol:.006}],
+   hint:`Es gilt b = e<sup>ln b</sup>, also b<sup>x</sup> = (e<sup>ln b</sup>)<sup>x</sup> = e<sup>(ln b)·x</sup>. Nutzt die ln-Taste eures Taschenrechners.`,
+   explain:`2<sup>x</sup> = e<sup>(ln 2)·x</sup> ≈ e<sup>0,69x</sup> und 0,5<sup>x</sup> = e<sup>(ln 0,5)·x</sup> ≈ e<sup>−0,69x</sup>.<br>
+     Ist die Basis kleiner als 1, wird k negativ: Der Graph fällt (Zerfall).`}
+ ]},
+{name:'Das Spiegelkabinett',bpe:'4.2',frag:'2',scene:sceneMirrors,
+ topic:'Transformationen des Graphen von y = eˣ · Reihenfolge der Transformationen',
+ story:['Das Spiegelkabinett.','Jeder Spiegel verzerrt, was er zeigt: gestreckt, gespiegelt, verschoben.','Doch Vorsicht – die Reihenfolge entscheidet über euer Schicksal.'],
+ puzzles:[
+  {type:'mc',title:'Der erste Spiegel',
+   prompt:`<p>Über dem ersten Spiegel steht eine Anleitung. Wendet sie <b>in genau dieser Reihenfolge</b> auf y = e<sup>x</sup> an:</p>
+     <ol><li>Spiegelung an der y-Achse</li><li>Streckung in x-Richtung mit Faktor 2</li><li>Streckung in y-Richtung mit Faktor 3</li><li>Spiegelung an der x-Achse</li><li>Verschiebung um 5 nach oben</li></ol>
+     <p>Welcher Funktionsterm erscheint im Spiegel?</p>`,
+   options:[`f(x) = −3${E('−2x')} + 5`,`f(x) = −3${E('0,5x')} + 5`,`f(x) = −3${E('−0,5x')} + 5`,`f(x) = 3${E('0,5x')} − 5`],answer:2,
+   hint:'Streckung in x-Richtung mit Faktor 2 bedeutet: x wird durch x/2 = 0,5x ersetzt. Spiegelung an der y-Achse bedeutet: x wird durch −x ersetzt.',
+   explain:`e<sup>x</sup> → e<sup>−x</sup> → e<sup>−0,5x</sup> → 3e<sup>−0,5x</sup> → −3e<sup>−0,5x</sup> → <b>−3e<sup>−0,5x</sup> + 5</b>`},
+  {type:'num',title:'Die Zwillingsspiegel',
+   prompt:`<p>Zwei Spiegel zeigen exakt dasselbe Bild. Links erscheint y = 2<sup>x+2</sup>, rechts y = c · 2<sup>x</sup>.</p><p>Bestimmt c.</p>`,
+   fields:[{label:'c =',ans:4,tol:1e-6}],
+   hint:'Potenzgesetz: a<sup>m+n</sup> = a<sup>m</sup> · a<sup>n</sup>.',
+   explain:`2<sup>x+2</sup> = 2<sup>2</sup> · 2<sup>x</sup> = <b>4 · 2<sup>x</sup></b>.<br>Eine Verschiebung um 2 nach links wirkt hier also genauso wie eine Streckung in y-Richtung mit Faktor 4.`},
+  {type:'num',title:'Der Zerrspiegel',
+   prompt:`<p>Leon und Mira stehen vor dem Zerrspiegel. Beide beginnen mit y = e<sup>x</sup>.</p>
+     <p><b>Leon</b> streckt zuerst mit Faktor 2 in y-Richtung und verschiebt dann um 3 nach oben.<br>
+     <b>Mira</b> verschiebt zuerst um 3 nach oben und streckt dann mit Faktor 2 in y-Richtung.</p>
+     <p>Gebt jeweils die Gleichung der waagrechten Asymptote an.</p>`,
+   fields:[{label:'Leon: Asymptote y =',ans:3,tol:1e-6},{label:'Mira: Asymptote y =',ans:6,tol:1e-6}],
+   hint:'Stellt zuerst beide Funktionsterme auf. Bei Mira wird der gesamte Term (e<sup>x</sup> + 3) gestreckt.',
+   explain:`Leon: 2e<sup>x</sup> + 3 → Asymptote <b>y = 3</b>.<br>Mira: 2 · (e<sup>x</sup> + 3) = 2e<sup>x</sup> + 6 → Asymptote <b>y = 6</b>.<br>Die Reihenfolge der Transformationen ist entscheidend!`},
+  {type:'mc',title:'Der letzte Spiegel',
+   prompt:`<p>Im letzten Spiegel erscheint f(x) = 5 · (1 − ${E('−2x')}).</p><p>Welche Transformationskette erzeugt diesen Graphen aus y = e<sup>x</sup>?</p>`,
+   options:['Spiegelung an der y-Achse → Streckung in x-Richtung mit Faktor 2 → Spiegelung an der x-Achse → Verschiebung um 1 nach oben → Streckung in y-Richtung mit Faktor 5',
+            'Spiegelung an der y-Achse → Streckung in x-Richtung mit Faktor ½ → Spiegelung an der x-Achse → Verschiebung um 1 nach oben → Streckung in y-Richtung mit Faktor 5',
+            'Spiegelung an der y-Achse → Streckung in x-Richtung mit Faktor ½ → Spiegelung an der x-Achse → Streckung in y-Richtung mit Faktor 5 → Verschiebung um 1 nach oben',
+            'Spiegelung an der x-Achse → Streckung in x-Richtung mit Faktor ½ → Verschiebung um 5 nach oben → Streckung in y-Richtung mit Faktor 5'],answer:1,
+   hint:`Multipliziert aus: 5 · (1 − e<sup>−2x</sup>) = −5e<sup>−2x</sup> + 5. Verfolgt dann jede Kette Schritt für Schritt.`,
+   explain:`e<sup>x</sup> → e<sup>−x</sup> → e<sup>−2x</sup> → −e<sup>−2x</sup> → 1 − e<sup>−2x</sup> → <b>5 · (1 − e<sup>−2x</sup>)</b>.<br>
+     Die dritte Kette liefert dagegen 1 − 5e<sup>−2x</sup> (falsche Reihenfolge), die erste e<sup>−0,5x</sup> statt e<sup>−2x</sup>.`}
+ ]},
+{name:'Die Sternwarte',bpe:'4.3',frag:'7',scene:sceneObservatory,
+ topic:'Eigenschaften von Exponentialfunktionen · Asymptote · Achsenschnittpunkte · globales Verhalten · Monotonie',
+ story:['Die Sternwarte.','Nacht für Nacht beobachtete der Professor hier eine einzige Kurve am Himmel.','Bestimmt ihre Eigenschaften, und das Teleskop wird euch den Weg zeigen.'],
+ puzzles:[
+  {type:'num',title:'Die Messingtafel',
+   prompt:`<p>Auf der Messingtafel neben dem Teleskop ist eingraviert:</p><blockquote style="font-size:1.3rem;font-style:normal">f(x) = −2${E('0,5x')} + 8</blockquote><p>Bestimmt die Eigenschaften des Graphen.</p>`,
+   fields:[{label:'Gleichung der Asymptote: y =',ans:8,tol:1e-6},{label:'Schnittpunkt mit der y-Achse: S<sub>y</sub>(0 | ?)',ans:6,tol:1e-6},
+           {label:'Nullstelle: x ≈',ans:2*Math.log(4),tol:.006},{label:'Wertetabelle: f(2) ≈',ans:8-2*Math.E,tol:.006}],
+   hint:'Asymptote: Für x → −∞ wird der e-Term beliebig klein. Nullstelle: Setzt f(x) = 0 und löst durch Umkehrung der Rechenoperationen nach x auf.',
+   explain:`Für x → −∞ gilt e<sup>0,5x</sup> → 0, also f(x) → 8: Asymptote <b>y = 8</b>.<br>
+     f(0) = −2 + 8 = 6 → <b>S<sub>y</sub>(0 | 6)</b>.<br>
+     −2e<sup>0,5x</sup> + 8 = 0 ⇔ e<sup>0,5x</sup> = 4 ⇔ 0,5x = ln 4 ⇔ x = 2 ln 4 ≈ <b>2,77</b>.<br>
+     f(2) = −2e + 8 ≈ <b>2,56</b>.`},
+  {type:'mc',title:'Der Verlauf der Kurve',
+   prompt:`<p>Welche Aussage beschreibt den Verlauf von f(x) = −2${E('0,5x')} + 8 vollständig richtig?</p>`,
+   options:['f ist streng monoton steigend. Für x → −∞ gilt f(x) → 8, für x → +∞ gilt f(x) → +∞.',
+            'f ist streng monoton fallend. Für x → +∞ gilt f(x) → 8, für x → −∞ gilt f(x) → +∞.',
+            'f ist streng monoton fallend. Für x → ±∞ gilt f(x) → 8.',
+            'f ist streng monoton fallend. Für x → −∞ gilt f(x) → 8, für x → +∞ gilt f(x) → −∞.'],answer:3,
+   hint:'e<sup>0,5x</sup> wächst mit x. Was passiert, wenn man das mit −2 multipliziert?',
+   explain:`Wegen 0,5 &gt; 0 steigt e<sup>0,5x</sup>; der Faktor −2 &lt; 0 spiegelt an der x-Achse → f ist <b>streng monoton fallend</b>.<br>
+     Links nähert sich der Graph der Asymptote y = 8, rechts gilt f(x) → −∞.`},
+  {type:'mc',grid:true,title:'Das Teleskop scharf stellen',
+   prompt:`<p>Stellt das Teleskop scharf! Welcher der vier Graphen ist der Graph von f(x) = −2${E('0,5x')} + 8?</p>`,
+   options:[
+     {f:x=>-2*Math.exp(-.5*x)+8},{f:x=>-2*Math.exp(.5*x)+6},{f:x=>-2*Math.exp(.5*x)+8},{f:x=>-Math.exp(.5*x)+8}
+   ].map((g,i)=>`<div class="gopt"><span class="gnum">${'①②③④'[i]}</span>${plot({w:300,h:210,xmin:-4,xmax:6,ymin:-6,ymax:10,sx:1,sy:1,lx:2,ly:2,fns:[g]})}</div>`),answer:2,
+   hint:'Vergleicht den Schnittpunkt mit der y-Achse, die Asymptote und ob der Graph steigt oder fällt.',
+   explain:`<b>Graph ③</b>: S<sub>y</sub>(0 | 6), Asymptote y = 8 für x → −∞, streng monoton fallend, Nullstelle bei x ≈ 2,77.<br>
+     ① gehört zu −2e<sup>−0,5x</sup> + 8 (steigend), ② zu −2e<sup>0,5x</sup> + 6, ④ zu −e<sup>0,5x</sup> + 8.`}
+ ]},
+{name:'Das Kartenarchiv',bpe:'4.4',frag:'1',scene:sceneArchive,
+ topic:'Funktionsterme aus Text, Wertetabelle und Graph bestimmen · Gleichungssysteme',
+ story:['Das Kartenarchiv.','Auf diesen Karten hat der Professor Punkte markiert – doch die Funktionsterme dazu sind verschwunden.','Rekonstruiert sie, bevor die Tinte endgültig verblasst.'],
+ puzzles:[
+  {type:'num',title:'Die vergilbte Karte',
+   prompt:`<p>Auf einer vergilbten Karte steht:</p><blockquote>Der Graph von f(x) = a · e<sup>k·x</sup> + b besitzt die Asymptote y = 2, schneidet die y-Achse in S<sub>y</sub>(0 | 5) und verläuft durch P(1 | 8).</blockquote><p>Bestimmt a, k und b.</p>`,
+   fields:[{label:'a =',ans:3,tol:1e-6},{label:'k ≈',ans:Math.log(2),tol:.006},{label:'b =',ans:2,tol:1e-6}],
+   hint:'Die Asymptote liefert b direkt. Aus f(0) = 5 folgt a. Setzt dann P ein und löst nach k auf.',
+   explain:`b = 2 (Asymptote). f(0) = a + 2 = 5 ⇒ a = 3.<br>f(1) = 3e<sup>k</sup> + 2 = 8 ⇒ e<sup>k</sup> = 2 ⇒ k = ln 2 ≈ 0,69.<br>Also <b>f(x) = 3e<sup>0,69x</sup> + 2</b>.`},
+  {type:'num',title:'Der Zettel mit der Wertetabelle',
+   prompt:`<p>Zwischen den Karten steckt ein Zettel mit einer Wertetabelle von f(x) = a · q<sup>x</sup> + c:</p>
+     <table class="tbl"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>f(x)</th><td>5</td><td>3</td><td>2</td><td>1,5</td></tr></table>
+     <p>Daneben notiert: <i>»Für große x nähern sich die Werte der Zahl 1.«</i></p><p>Bestimmt a, q und c.</p>`,
+   fields:[{label:'a =',ans:4,tol:1e-6},{label:'q =',ans:.5,tol:1e-6},{label:'c =',ans:1,tol:1e-6}],
+   hint:'c ist der Grenzwert für große x. f(0) = a + c liefert a, f(1) = a · q + c liefert q.',
+   explain:`c = 1; f(0) = a + 1 = 5 ⇒ a = 4; f(1) = 4q + 1 = 3 ⇒ q = 0,5.<br>Kontrolle: f(2) = 4 · 0,25 + 1 = 2 ✓, f(3) = 4 · 0,125 + 1 = 1,5 ✓. Also <b>f(x) = 4 · 0,5<sup>x</sup> + 1</b>.`},
+  {type:'num',title:'Die Karte mit den zwei Punkten',
+   prompt:`<p>Der Graph einer Funktion f(x) = a · e<sup>k·x</sup> verläuft durch die beiden markierten Punkte.</p>
+     ${plot({w:420,h:270,xmin:-2,xmax:3,ymin:-2,ymax:22,sx:1,sy:2,lx:1,ly:4,fns:[{f:x=>2*Math.pow(3,x)}],pts:[{x:1,y:6,l:'P(1 | 6)'},{x:2,y:18,l:'Q(2 | 18)',dx:-70,dy:-8}]})}
+     <p>Stellt ein Gleichungssystem auf und bestimmt a und k.</p>`,
+   fields:[{label:'a =',ans:2,tol:.011},{label:'k ≈',ans:Math.log(3),tol:.006}],
+   hint:'Setzt beide Punkte ein: (I) a · e<sup>k</sup> = 6 und (II) a · e<sup>2k</sup> = 18. Dividiert (II) durch (I).',
+   explain:`(II) : (I) ergibt e<sup>k</sup> = 3 ⇒ k = ln 3 ≈ 1,10. Eingesetzt in (I): a · 3 = 6 ⇒ a = 2.<br>Also <b>f(x) = 2e<sup>1,10x</sup></b> (= 2 · 3<sup>x</sup>).`}
+ ]},
+{name:'Das Alchemistenlabor',bpe:'4.5',frag:'8',scene:sceneLab,
+ topic:'Logarithmus · Lösen von Exponentialgleichungen (Umkehrung, Ausklammern & Satz vom Nullprodukt, Substitution)',
+ story:['Das Alchemistenlabor.','Hier braute der Professor seine Tränke – jede Gleichung ein Rezept.','Mischt ihr falsch, werdet ihr es bereuen.'],
+ puzzles:[
+  {type:'num',title:'Der Giftschrank',
+   prompt:`<p>Der Giftschrank ist mit einem dreistelligen Zahlenschloss gesichert. Auf den drei Rädchen steht:</p>
+     <p style="font-size:1.2rem">① log<sub>2</sub>(64) &nbsp;&nbsp; ② lg(0,001) &nbsp;&nbsp; ③ ln(e<sup>7</sup>)</p>`,
+   fields:[{label:'① log<sub>2</sub>(64) =',ans:6,tol:1e-6},{label:'② lg(0,001) =',ans:-3,tol:1e-6},{label:'③ ln(e<sup>7</sup>) =',ans:7,tol:1e-6}],
+   hint:'log<sub>b</sub>(y) ist die Zahl x, für die b<sup>x</sup> = y gilt. lg steht für log<sub>10</sub>, ln steht für log<sub>e</sub>.',
+   explain:`2<sup>6</sup> = 64 ⇒ log<sub>2</sub>(64) = <b>6</b>.<br>10<sup>−3</sup> = 0,001 ⇒ lg(0,001) = <b>−3</b>.<br>e<sup>7</sup> = e<sup>7</sup> ⇒ ln(e<sup>7</sup>) = <b>7</b>.<br>Der Logarithmus ist also die Lösung einer Exponentialgleichung.`},
+  {type:'num',title:'Drei Tränke',
+   prompt:`<p>Auf drei Phiolen kleben Etiketten mit Gleichungen. Löst sie algebraisch.</p>`,
+   fields:[{label:`Trank 1: &nbsp;4 · 0,5<sup>x</sup> = 100 &nbsp;⇒&nbsp; x ≈`,ans:Math.log(25)/Math.log(.5),tol:.006},
+           {label:`Trank 2: &nbsp;2${E('x')} − 4 = 8 &nbsp;⇒&nbsp; x ≈`,ans:Math.log(6),tol:.006},
+           {label:`Trank 3: &nbsp;2${E('−0,5x')} = 6 &nbsp;⇒&nbsp; x ≈`,ans:-2*Math.log(3),tol:.006}],
+   hint:'Isoliert zuerst die Potenz (Umkehrung der Rechenoperationen), dann logarithmiert: b<sup>x</sup> = y ⇔ x = log<sub>b</sub>(y) = ln(y) / ln(b).',
+   explain:`Trank 1: 0,5<sup>x</sup> = 25 ⇒ x = ln 25 / ln 0,5 ≈ <b>−4,64</b>.<br>
+     Trank 2: 2e<sup>x</sup> = 12 ⇒ e<sup>x</sup> = 6 ⇒ x = ln 6 ≈ <b>1,79</b>. Grafisch ist das die Schnittstelle von y = 2e<sup>x</sup> − 4 und y = 8.<br>
+     Trank 3: e<sup>−0,5x</sup> = 3 ⇒ −0,5x = ln 3 ⇒ x = −2 ln 3 ≈ <b>−2,20</b>.`},
+  {type:'match',title:'Das Rezeptbuch',
+   prompt:`<p>Im Rezeptbuch fehlen die Zubereitungsarten. Ordnet jeder Gleichung die passende Lösungsstrategie zu.</p>`,
+   options:['Umkehrung der Rechenoperationen','Ausklammern und Satz vom Nullprodukt','Substitution','Keine Lösung möglich'],
+   items:[{t:`${E('x')} = −5`,a:3},{t:`2${E('x')} = ${E('2x')}`,a:1},{t:`${E('2x')} − 5${E('x')} + 6 = 0`,a:2},{t:`3 · 2<sup>x</sup> = 48`,a:0}],
+   hint:'e<sup>x</sup> ist immer positiv. Kommen e<sup>x</sup> und e<sup>2x</sup> zusammen mit einem konstanten Summanden vor, hilft die Substitution u = e<sup>x</sup>.',
+   explain:`e<sup>x</sup> = −5: <b>keine Lösung</b>, da e<sup>x</sup> &gt; 0.<br>
+     2e<sup>x</sup> = e<sup>2x</sup> ⇔ e<sup>x</sup>(2 − e<sup>x</sup>) = 0: <b>Ausklammern und Satz vom Nullprodukt</b> (e<sup>x</sup> ≠ 0, also e<sup>x</sup> = 2, x = ln 2).<br>
+     e<sup>2x</sup> − 5e<sup>x</sup> + 6 = 0: <b>Substitution</b> u = e<sup>x</sup>.<br>
+     3 · 2<sup>x</sup> = 48 ⇔ 2<sup>x</sup> = 16 ⇔ x = 4: <b>Umkehrung der Rechenoperationen</b>.`},
+  {type:'num',title:'Der Trank der Verwandlung',
+   prompt:`<p>Der letzte Trank verlangt die Lösungen von</p><blockquote style="font-size:1.25rem;font-style:normal">${E('2x')} − 5${E('x')} + 6 = 0</blockquote>`,
+   fields:[{label:'kleinere Lösung: x<sub>1</sub> ≈',ans:Math.log(2),tol:.006},{label:'größere Lösung: x<sub>2</sub> ≈',ans:Math.log(3),tol:.006}],
+   hint:'Mit u = e<sup>x</sup> wird daraus u<sup>2</sup> − 5u + 6 = 0. Löst mit der pq- oder abc-Formel und resubstituiert anschließend.',
+   explain:`u<sup>2</sup> − 5u + 6 = 0 ⇒ u<sub>1</sub> = 2, u<sub>2</sub> = 3.<br>Resubstitution: e<sup>x</sup> = 2 ⇒ x<sub>1</sub> = ln 2 ≈ <b>0,69</b>; e<sup>x</sup> = 3 ⇒ x<sub>2</sub> = ln 3 ≈ <b>1,10</b>.<br>
+     Grafisch sind das die Nullstellen von f(x) = e<sup>2x</sup> − 5e<sup>x</sup> + 6.`}
+ ]},
+{name:'Die Uhrenkammer',bpe:'4.6',frag:'2',scene:sceneClock,
+ topic:'Lineares, exponentielles und beschränktes Wachstum · Parameter im Sachzusammenhang deuten',
+ story:['Die Uhrenkammer.','Hier maß der Professor die Zeit – das Wachsen und das Vergehen.','Hört ihr das Ticken? Es wird lauter.'],
+ puzzles:[
+  {type:'match',title:'Die sieben Uhren',
+   prompt:`<p>Jede Uhr misst einen anderen Vorgang. Ordnet jedem Vorgang die passende Wachstumsart zu.</p>`,
+   options:['lineares Wachstum / lineare Abnahme','exponentielles Wachstum / exponentieller Zerfall','beschränktes Wachstum / beschränkte Abnahme'],
+   items:[{t:'Eine Kerze brennt pro Stunde um 2 cm ab.',a:0},{t:'Eine Bakterienkultur verdoppelt sich alle 3 Stunden.',a:1},{t:'Radioaktives Iod zerfällt.',a:1},
+          {t:'Ein Kondensator wird aufgeladen.',a:2},{t:'Ein Kondensator wird entladen.',a:1},{t:'Heißer Tee kühlt auf Raumtemperatur ab.',a:2},{t:'Ein Kapital wächst mit Zinseszins.',a:1}],
+   hint:'Linear: In gleichen Zeitabschnitten kommt immer <b>derselbe Betrag</b> hinzu. Exponentiell: In gleichen Zeitabschnitten wird mit <b>demselben Faktor</b> multipliziert. Beschränkt: Der Bestand nähert sich einer <b>Grenze</b> (z. B. Raumtemperatur, maximale Ladung).',
+   explain:`Kerze: <b>linear</b>. Bakterien, Iod-Zerfall, Entladen des Kondensators, Zinseszins: <b>exponentiell</b>. Aufladen des Kondensators, Abkühlen des Tees: <b>beschränkt</b>.`},
+  {type:'num',title:'Die Bakterienuhr',
+   prompt:`<p>Eine Bakterienkultur besteht anfangs aus 500 Bakterien.</p>
+     <p><b>Fall A:</b> Die Anzahl verdoppelt sich alle 3 Stunden.<br><b>Fall B:</b> Die Anzahl wächst alle 3 Stunden um 500 Bakterien.</p><p>Wie viele Bakterien sind es jeweils nach 12 Stunden?</p>`,
+   fields:[{label:'Fall A (exponentiell): Anzahl nach 12 h =',ans:8000,tol:1e-6,thousands:true},{label:'Fall B (linear): Anzahl nach 12 h =',ans:2500,tol:1e-6,thousands:true}],
+   hint:'12 Stunden sind 4 Abschnitte zu je 3 Stunden. Bei A wird viermal mit 2 multipliziert, bei B werden viermal 500 addiert.',
+   explain:`A: N(t) = 500 · 2<sup>t/3</sup> ⇒ N(12) = 500 · 2<sup>4</sup> = <b>8000</b>.<br>B: N(t) = 500 + (500/3) · t ⇒ N(12) = 500 + 4 · 500 = <b>2500</b>.<br>
+     Linear heißt konstante Zunahme pro Zeitabschnitt, exponentiell heißt konstanter Wachstumsfaktor pro Zeitabschnitt.`},
+  {type:'num',title:'Die Teetasse',
+   prompt:`<p>Auf dem Tisch steht eine Tasse Tee. Ihre Temperatur (in °C) nach t Minuten wird beschrieben durch</p>
+     <blockquote style="font-size:1.25rem;font-style:normal">T(t) = 70 · ${E('−0,05t')} + 20</blockquote>`,
+   fields:[{label:'Raumtemperatur (in °C):',ans:20,tol:1e-6},{label:'Anfangstemperatur des Tees (in °C):',ans:90,tol:1e-6},{label:'Nach wie vielen Minuten hat der Tee 50 °C? t ≈',ans:20*Math.log(7/3),tol:.05}],
+   hint:'Die Raumtemperatur ist der Grenzwert für t → ∞. Die Anfangstemperatur ist T(0). Für die Zeit: T(t) = 50 setzen und nach t auflösen.',
+   explain:`Für t → ∞ gilt e<sup>−0,05t</sup> → 0, also T → <b>20 °C</b> (Raumtemperatur).<br>T(0) = 70 + 20 = <b>90 °C</b>; 70 ist der anfängliche Temperaturunterschied zur Umgebung.<br>
+     70e<sup>−0,05t</sup> + 20 = 50 ⇔ e<sup>−0,05t</sup> = 3/7 ⇔ t = ln(3/7) / (−0,05) ≈ <b>16,95 min</b>.`},
+  {type:'num',title:'Der Bleischrank',
+   prompt:`<p>Im Bleischrank lagert radioaktives Iod-131 mit einer Halbwertszeit von 8 Tagen. Der Bestand wird beschrieben durch N(t) = N<sub>0</sub> · e<sup>−k·t</sup> (t in Tagen).</p>`,
+   fields:[{label:'Zerfallskonstante k ≈ (drei Nachkommastellen)',ans:Math.log(2)/8,tol:.0005},{label:'Nach wie vielen Tagen sind nur noch 12,5 % vorhanden? t ≈',ans:24,tol:.15}],
+   hint:'Halbwertszeit bedeutet: e<sup>−k·8</sup> = 0,5. Und 12,5 % sind 1/8 = (1/2)<sup>3</sup>.',
+   explain:`e<sup>−8k</sup> = 0,5 ⇒ k = ln 2 / 8 ≈ <b>0,087</b>.<br>12,5 % = 1/8 = (1/2)<sup>3</sup>, also nach 3 Halbwertszeiten: t = 3 · 8 = <b>24 Tage</b>.`}
+ ]}
+];
+const VAULT_STORY=['Der Tresor.','Sechs Splitter habt ihr gesammelt.','Ordnet sie zu jener Zahl, die der Professor mehr liebte als alles andere.'];
+
+/* ============ Spielzustand ============ */
+const S={team:'',limit:3600,elapsed:0,penalty:0,hints:0,errors:0,running:false,finished:false,overtime:false,
+  solved:[false,false,false,false,false,false],roomStep:[0,0,0,0,0,0],visited:[],current:null,step:0,view:'start',
+  sel:null,multi:new Set(),pSolved:false,hintShown:false,hubIntro:false,vaultAnn:false,vaultVisited:false,warn:{}};
+const unlocked=i=>i===0||S.solved[i-1];
+const allSolved=()=>S.solved.every(Boolean);
+
+/* ============ Ablauf ============ */
+$('#b-start').onclick=()=>{
+  S.team=$('#team').value.trim()||'Namenlose Seelen';
+  S.limit=(+$('#limit').value)*60;
+  NR.on=$('#opt-voice').checked; AU.on=$('#opt-music').checked;
+  AU.init(); if(AU.ctx&&AU.ctx.state==='suspended') AU.ctx.resume();
+  NR.init(); updateToggles();
+  showScreen('intro'); playIntro();
+};
+function showScreen(id){$$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
+let introT=[],lightT;
+function playIntro(){
+  $('#intro-scene').innerHTML=sceneIntro();
+  AU.startMusic('intro');
+  introT.push(setTimeout(()=>$('#intro-title').classList.add('show'),1200));
+  introT.push(setTimeout(()=>$('#intro-title').classList.remove('show'),9000));
+  introT.push(setTimeout(lightning,3500));
+  lightT=setInterval(()=>{if(Math.random()<.55) lightning();},11000);
+  const lines=['Willkommen.','Ihr habt euch also hineingewagt – in das verlassene Institut des Professor Ignaz Eulenberg.',
+    'Seit jener Winternacht im Jahr 1927 hat niemand diese Mauern wieder verlassen.','Der Professor war besessen. Besessen vom Wachsen … und vom Vergehen.',
+    'Alles in der Natur, so sagte er, gehorche einem einzigen Gesetz: dem Gesetz der Exponentialfunktion.',
+    'Hört ihr das? Die Tür hinter euch ist ins Schloss gefallen.','Sie öffnet sich nur mit einem sechsstelligen Code. Der Professor hat die Ziffern in sechs Kammern versteckt.',
+    'Löst seine Rätsel. Sammelt die Splitter. Und öffnet am Ende den Tresor.'];
+  if(S.limit) lines.push('Doch beeilt euch. Seht ihr die Kerze? Sie brennt herunter – gleichmäßig, Zentimeter für Zentimeter. Linear.','Wenn sie erlischt, bleibt ihr für immer hier.');
+  else lines.push('Nehmt euch Zeit … die Kerze brennt heute Nacht für euch.');
+  lines.push('Viel Glück. Ihr werdet es brauchen.');
+  introT.push(setTimeout(()=>NR.say(lines,()=>$('#b-enter').classList.add('show')),4200));
+}
+function lightning(){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(()=>AU.thunder(),350);}
+function enterInstitute(){
+  introT.forEach(clearTimeout); clearInterval(lightT); NR.cancel();
+  AU.door(); AU.startMusic('ambient');
+  $('#h-team').textContent='Team: '+S.team;
+  showScreen('game'); S.running=true; startTimer(); updateFrags(); showHub();
+}
+$('#b-enter').onclick=enterInstitute; $('#b-skip').onclick=enterInstitute;
+
+/* Timer */
+let timerI;
+function startTimer(){clearInterval(timerI);timerI=setInterval(tick,1000);updateClock();}
+const remaining=()=>S.limit-S.elapsed-S.penalty;
+function tick(){
+  if(!S.running) return; S.elapsed++; updateClock();
+  if(!S.limit) return;
+  const r=remaining();
+  [[600,'Die Kerze wird kürzer. Noch zehn Minuten.'],[300,'Noch fünf Minuten. Die Schatten werden länger.'],[60,'Eine Minute. Die Flamme zittert.']].forEach(([s,t])=>{
+    if(r<=s&&!S.warn[s]&&S.limit>s){S.warn[s]=true;whisper(t);AU.whisper();if(!NR.speaking) NR.say(t);}});
+  if(r<=120&&r>0) AU.tick();
+  if(r<=0) gameOver();
+}
+function updateClock(){
+  const el=$('#h-time');let frac=1;
+  if(S.limit){const r=remaining();el.textContent=mmss(r);frac=Math.max(0,r/S.limit);el.classList.toggle('low',r<=300);}
+  else{el.textContent=mmss(S.elapsed+S.penalty);el.classList.remove('low');}
+  const h=Math.max(2,56*frac);$('#hc-body').setAttribute('y',76-h);$('#hc-body').setAttribute('height',h);
+  $('#hc-flame').setAttribute('transform',`translate(20 ${76-h-2})`);$('#hc-flame').style.opacity=frac<=0?0:1;
+  $('#h-hints').textContent='Hinweise: '+S.hints+(S.limit?` (−${S.hints*2} Min.)`:'');
+}
+function gameOver(){
+  S.running=false; AU.thunder(); NR.say(['Die Kerze ist erloschen.','Die Dunkelheit gehört nun euch. Für immer …']);
+  overlay(`<div class="ov-box"><h2>Die Kerze ist erloschen</h2><p>Die Zeit ist abgelaufen. Kalte Finger tasten nach euch aus der Dunkelheit …</p>
+    <p>Ihr könnt trotzdem weiterspielen und alle Kammern lösen – die überzogene Zeit wird am Ende vermerkt.</p>
+    <button class="btn big" id="b-cont">Im Dunkeln weitersuchen</button></div>`);
+  $('#b-cont').onclick=()=>{S.overtime=true;S.overLimit=S.limit;S.limit=0;S.running=true;closeOverlay();updateClock();};
+}
+
+/* Header */
+function updateFrags(){$('#h-frags').innerHTML=ROOMS.map((R,i)=>`<span class="${S.solved[i]?'got':''}" title="Kammer ${ROMAN[i]}">${S.solved[i]?R.frag:'?'}</span>`).join('');}
+function updateToggles(){$('#hb-music').classList.toggle('off',!AU.on);$('#hb-voice').classList.toggle('off',!NR.on);}
+$('#hb-music').onclick=()=>{AU.setOn(!AU.on);updateToggles();};
+$('#hb-voice').onclick=()=>{NR.on=!NR.on;if(!NR.on&&NR.supported) speechSynthesis.cancel();updateToggles();};
+$('#hb-hub').onclick=()=>{if(S.view!=='hub'&&!S.finished){NR.cancel();showHub();}};
+$('#hb-fs').onclick=()=>{if(!document.fullscreenElement){const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);}else document.exitFullscreen();};
+
+/* Hub */
+function showHub(){
+  S.view='hub';S.current=null;
+  const n=S.solved.filter(Boolean).length;
+  const txt=allSolved()?'Alle sechs Splitter glimmen in euren Händen. Am Ende des Korridors erwacht der Tresor …'
+    :n===0?'Ein langer, kalter Korridor. Sechs Türen, hinter jeder eine Kammer des Professors. Nur die erste Tür schimmert …'
+    :`${n} von 6 Splittern gefunden. Die nächste Tür schimmert im Dunkeln …`;
+  const cards=ROOMS.map((R,i)=>{const st=S.solved[i]?'done':unlocked(i)?'open':'locked';
+    return `<button class="dcard ${st}" data-room="${i}"><span class="dnum">${ROMAN[i]}</span><span class="dname">${R.name}</span><span class="dbpe">BPE ${R.bpe}</span><span class="dstate">${st==='done'?'gelöst · Splitter '+R.frag:st==='open'?'offen':'verschlossen'}</span></button>`;}).join('')
+    +`<button class="dcard ${allSolved()?'open':'locked'}" data-room="v"><span class="dnum">◎</span><span class="dname">Der Tresor</span><span class="dbpe">AUSGANG</span><span class="dstate">${allSolved()?'erwacht':'verschlossen'}</span></button>`;
+  $('#view').innerHTML=`<div class="hub fade-in"><div class="scene">${sceneCorridor()}</div><p class="hub-text">${txt}</p><div class="doors">${cards}</div></div>`;
+  $('#view').scrollTop=0;
+  if(!S.hubIntro){S.hubIntro=true;setTimeout(()=>NR.say(['Ihr steht im Korridor.','Sechs Türen. Hinter jeder wartet eine Kammer des Professors.','Beginnt mit der ersten Tür.']),600);}
+  else if(allSolved()&&!S.vaultAnn){S.vaultAnn=true;setTimeout(()=>NR.say(['Alle Splitter sind gesammelt.','Der Tresor am Ende des Korridors erwacht.']),600);}
+}
+$('#view').addEventListener('click',e=>{
+  const d=e.target.closest('[data-room]'); if(!d||S.view!=='hub') return;
+  const id=d.dataset.room; if(id==='v') openVault(); else openRoom(+id);
+});
+
+/* Kammern */
+function openRoom(i){
+  if(!unlocked(i)){whisper('Diese Tür ist noch fest verschlossen … Löst zuerst die vorherige Kammer.');AU.error();return;}
+  NR.cancel();S.current=i;S.view='room';AU.door();
+  const R=ROOMS[i];
+  $('#view').innerHTML=`<div class="room fade-in"><div class="room-left"><div class="room-label">Kammer ${ROMAN[i]} · BPE ${R.bpe}</div><h2>${R.name}</h2>
+    <div class="scene">${R.scene()}</div><p class="story">${R.story.join(' ')}</p><div class="topic"><b>Thema:</b> ${R.topic}</div></div>
+    <div class="room-right"><div class="card" id="puzzle"></div></div></div>`;
+  $('#view').scrollTop=0;
+  if(S.solved[i]) renderReview(); else {S.step=S.roomStep[i]||0;renderPuzzle();}
+  if(!S.visited[i]){S.visited[i]=true;setTimeout(()=>{if(S.current===i) NR.say(R.story);},1300);}
+}
+function curP(){return ROOMS[S.current].puzzles[S.step];}
+function renderPuzzle(){
+  const R=ROOMS[S.current],p=curP();
+  S.sel=null;S.multi=new Set();S.pSolved=false;S.hintShown=false;
+  let h=`<div class="pz-head"><span>Rätsel ${S.step+1} von ${R.puzzles.length}</span><span class="dots">${R.puzzles.map((_,k)=>`<i class="${k<S.step?'done':k===S.step?'cur':''}"></i>`).join('')}</span></div>
+    <h3>${p.title}</h3><div class="prompt">${p.prompt}</div><div class="pz-body">`;
+  if(p.type==='num') h+=p.fields.map((f,k)=>`<label class="field"><span>${f.label}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-k="${k}"></label>`).join('');
+  if(p.type==='mc') h+=`<div class="opts ${p.grid?'grid':''}">${p.options.map((o,k)=>`<div class="opt" data-k="${k}">${o}</div>`).join('')}</div>`;
+  if(p.type==='multi') h+=`<div class="books">${p.items.map((o,k)=>`<div class="book" data-k="${k}">${o.t}</div>`).join('')}</div>`;
+  if(p.type==='match') h+=`<div class="match">${p.items.map((o,k)=>`<div class="mrow"><div class="mitem">${o.t}</div><select data-k="${k}"><option value="">– wählen –</option>${p.options.map((op,j)=>`<option value="${j}">${op}</option>`).join('')}</select></div>`).join('')}</div>`;
+  h+=`</div><div class="pz-actions"><button class="btn" id="b-check">Prüfen</button><button class="btn ghost" id="b-hint">Hinweis${S.limit?' (−2 Min.)':''}</button></div>
+    <div class="hint" id="hint"></div><div class="feedback" id="fb"></div><div class="explain" id="explain"></div><div id="next-wrap"></div>`;
+  const box=$('#puzzle');box.innerHTML=h;box.classList.remove('glow');
+  $$('#puzzle .opt').forEach(o=>o.onclick=()=>{if(S.pSolved) return;$$('#puzzle .opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');S.sel=+o.dataset.k;});
+  $$('#puzzle .book').forEach(b=>b.onclick=()=>{if(S.pSolved) return;const k=+b.dataset.k;if(S.multi.has(k)){S.multi.delete(k);b.classList.remove('sel');}else{S.multi.add(k);b.classList.add('sel');}});
+  $$('#puzzle input').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter') check();}));
+  $('#b-check').onclick=check;$('#b-hint').onclick=showHint;
+}
+const WHISPERS=['Ein kalter Hauch streift euren Nacken …','Irgendwo knarrt eine Diele …','Die Kerze flackert unruhig …','Ein leises Kichern hallt durch den Raum …',
+  '»Das war es nicht …«, flüstert eine Stimme.','Die Schatten an der Wand scheinen näher zu rücken …','Etwas kratzt hinter der Wand …'];
+function fb(t,cls){const f=$('#fb');f.innerHTML=t;f.className='feedback '+(cls||'');}
+function check(){
+  const p=curP(); if(S.pSolved) return; let ok=false,msg='';
+  if(p.type==='num'){
+    let all=true,empty=false;
+    $$('#puzzle input').forEach(inp=>{const f=p.fields[+inp.dataset.k];let v=inp.value.trim();if(!v) empty=true;
+      if(f.thousands&&/^\d{1,3}(\.\d{3})+$/.test(v)) v=v.replace(/\./g,'');
+      const n=parseNum(v),good=!isNaN(n)&&Math.abs(n-f.ans)<=f.tol;
+      inp.classList.toggle('ok',good);inp.classList.toggle('bad',!good&&v!=='');if(!good) all=false;});
+    if(empty&&!all){fb('Füllt zuerst alle Felder aus.');return;}
+    ok=all; msg='Mindestens ein Wert stimmt noch nicht. Die richtigen Felder leuchten grün.';
+  }
+  if(p.type==='mc'){
+    if(S.sel==null){fb('Wählt zuerst eine Antwort aus.');return;}
+    ok=S.sel===p.answer;
+    if(!ok){const o=$(`#puzzle .opt[data-k="${S.sel}"]`);o.classList.remove('sel');o.classList.add('wrong');S.sel=null;msg='Diese Antwort war es nicht.';}
+    else $(`#puzzle .opt[data-k="${p.answer}"]`).classList.add('right');
+  }
+  if(p.type==='multi'){
+    if(!S.multi.size){fb('Wählt zuerst mindestens ein Buch aus.');return;}
+    const corr=p.items.map((it,k)=>it.c?k:-1).filter(k=>k>=0);
+    const right=[...S.multi].filter(k=>p.items[k].c).length,wrong=S.multi.size-right;
+    ok=wrong===0&&right===corr.length;
+    msg=`Die Bücher klemmen. Ihr habt ${right} richtige${wrong?` und ${wrong} falsche`:''} Bücher gewählt.`;
+  }
+  if(p.type==='match'){
+    let all=true,empty=false;
+    $$('#puzzle select').forEach(sel=>{const it=p.items[+sel.dataset.k];if(sel.value==='') empty=true;const good=sel.value!==''&&+sel.value===it.a;
+      sel.classList.toggle('ok',good);sel.classList.toggle('bad',!good&&sel.value!=='');if(!good) all=false;});
+    if(empty&&!all){fb('Ordnet zuerst alle Einträge zu.');return;}
+    ok=all;msg='Noch nicht alles passt. Die richtigen Zuordnungen leuchten grün.';
+  }
+  if(ok) solvedPuzzle();
+  else{
+    S.errors++;AU.error();fb(msg,'bad');
+    const c=$('#puzzle');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    if(Math.random()<.6){whisper(WHISPERS[Math.floor(Math.random()*WHISPERS.length)]);setTimeout(()=>AU.whisper(),200);}
+  }
+}
+function showHint(){
+  if(S.hintShown) return; const p=curP();
+  S.hintShown=true;S.hints++;if(S.limit) S.penalty+=120;updateClock();AU.whisper();
+  const h=$('#hint');h.innerHTML='<b>Hinweis des Professors:</b> '+p.hint;h.classList.add('show');$('#b-hint').disabled=true;
+}
+function solvedPuzzle(){
+  const p=curP(),R=ROOMS[S.current];
+  S.pSolved=true;AU.success();fb('Richtig! Ein Mechanismus klickt irgendwo in der Wand …','good');
+  $('#puzzle').classList.add('glow');
+  $$('#puzzle input,#puzzle select').forEach(x=>x.disabled=true);$('#b-check').disabled=true;$('#b-hint').disabled=true;
+  if(p.type==='multi') $$('#puzzle .book').forEach(b=>{if(!p.items[+b.dataset.k].c) b.style.opacity=.35;});
+  const ex=$('#explain');ex.innerHTML='<b class="h">Lösungsweg</b>'+p.explain;ex.classList.add('show');
+  const last=S.step===R.puzzles.length-1;
+  $('#next-wrap').innerHTML=`<div class="pz-actions"><button class="btn" id="b-next">${last?'Den Splitter nehmen ✦':'Weiter →'}</button></div>`;
+  $('#b-next').onclick=()=>{S.step++;S.roomStep[S.current]=S.step;if(S.step>=R.puzzles.length) roomComplete();else{renderPuzzle();$('#puzzle').scrollIntoView({behavior:'smooth',block:'start'});}};
+}
+function roomComplete(){
+  const i=S.current,R=ROOMS[i];S.solved[i]=true;updateFrags();AU.shimmer();
+  overlay(`<div class="ov-box">${shard(R.frag)}<h2>Splitter ${ROMAN[i]}</h2><p>Ein leuchtender Splitter löst sich aus der Wand der Kammer. Darauf glimmt die Ziffer <b style="color:#bff3ff;font-size:1.3em">${R.frag}</b>.</p>
+    <p style="font-size:.9rem">Merkt sie euch gut – oder schaut oben in die Leiste.</p><button class="btn big" id="b-back">Zurück in den Korridor</button></div>`);
+  NR.say(['Ein Splitter löst sich aus der Wand.',`Darauf leuchtet die Ziffer ${R.frag}.`]);
+  $('#b-back').onclick=()=>{closeOverlay();NR.cancel();showHub();};
+}
+function renderReview(){
+  const R=ROOMS[S.current];
+  $('#puzzle').innerHTML=`<div class="pz-head"><span>Kammer gelöst</span></div><h3>Splitter ${ROMAN[S.current]}: ${R.frag}</h3>
+    <p class="prompt">Diese Kammer habt ihr bereits gelöst. Hier könnt ihr die Lösungswege noch einmal ansehen.</p>
+    ${R.puzzles.map(p=>`<details><summary>${p.title}</summary><div class="ex">${p.explain}</div></details>`).join('')}
+    <div class="pz-actions"><button class="btn" id="b-back2">Zurück in den Korridor</button></div>`;
+  $('#b-back2').onclick=()=>{NR.cancel();showHub();};
+}
+
+/* Tresor */
+function openVault(){
+  if(!allSolved()){whisper('Der Tresor schweigt. Es fehlen noch Splitter …');AU.error();return;}
+  NR.cancel();S.view='vault';AU.door();S.hintShown=false;
+  const fr=ROOMS.map(R=>R.frag);
+  $('#view').innerHTML=`<div class="room fade-in"><div class="room-left"><div class="room-label">Der Ausgang</div><h2>Der Tresor des Professors</h2>
+    <div class="scene" id="vault-scene">${sceneVault()}</div><p class="story">${VAULT_STORY.join(' ')}</p></div>
+    <div class="room-right"><div class="card" id="puzzle"><div class="pz-head"><span>Letztes Rätsel</span></div><h3>Die Inschrift</h3>
+    <div class="prompt"><p>In die Tresortür ist eingraviert:</p><blockquote>»Ordnet die sechs Splitter zu jener Zahl, die mir mehr bedeutete als alles andere: der Basis allen natürlichen Wachstums. Nur die Ziffern zählen.«</blockquote>
+    <p>Eure Splitter: <b style="color:#bff3ff;letter-spacing:.2em;font-size:1.2em">${fr.join(' · ')}</b></p></div>
+    <label class="field code"><span>Code (sechs Ziffern)</span><input id="code" maxlength="12" inputmode="numeric" autocomplete="off" placeholder=""></label>
+    <div class="pz-actions"><button class="btn" id="b-code">Tresor öffnen</button><button class="btn ghost" id="b-hint">Hinweis${S.limit?' (−2 Min.)':''}</button></div>
+    <div class="hint" id="hint"></div><div class="feedback" id="fb"></div></div></div></div>`;
+  $('#view').scrollTop=0;
+  $('#code').addEventListener('keydown',e=>{if(e.key==='Enter') checkCode();});
+  $('#b-code').onclick=checkCode;
+  $('#b-hint').onclick=()=>{if(S.hintShown) return;S.hintShown=true;S.hints++;if(S.limit) S.penalty+=120;updateClock();AU.whisper();
+    $('#hint').innerHTML='<b>Hinweis des Professors:</b> Erinnert euch an das Buch der Zinsen in der Bibliothek. Gegen welche Zahl strebt (1 + 1/n)<sup>n</sup>? Schreibt sie mit fünf Nachkommastellen – ohne Komma.';
+    $('#hint').classList.add('show');$('#b-hint').disabled=true;};
+  if(!S.vaultVisited){S.vaultVisited=true;setTimeout(()=>NR.say(VAULT_STORY),1300);}
+}
+function checkCode(){
+  const v=$('#code').value.replace(/\D/g,'');
+  if(v==='271828'){
+    S.running=false;S.finished=true;NR.cancel();AU.unlock();
+    $('#code').classList.add('ok');$('#code').disabled=true;$('#b-code').disabled=true;
+    fb('Die Zahnräder greifen ineinander … e ≈ 2,71828!','good');
+    $('#vault-scene').classList.add('opening');
+    setTimeout(showEnd,5800);
+  } else {
+    S.errors++;AU.error();fb('Die Räder blockieren. Das ist nicht die Zahl des Professors …','bad');
+    const c=$('#puzzle');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+    whisper(WHISPERS[Math.floor(Math.random()*WHISPERS.length)]);
+  }
+}
+
+/* Ende */
+function showEnd(){
+  showScreen('end');AU.startMusic('end');
+  const total=S.elapsed+S.penalty;
+  const rank=S.overtime?'Gerade noch entkommen':S.hints===0&&S.errors<=3?'Großmeister des Wachstums':S.hints<=3&&S.errors<=10?'Meister der Exponenten':'Lehrling des Professors';
+  $('#end-box').innerHTML=`<div class="cert fade-in"><div class="sigil" style="font-size:3.5rem">e</div><h1 class="title">Entkommen!<span>Das Vermächtnis ist entschlüsselt</span></h1>
+    <p style="font-style:italic;color:#cfc6ad">Team <b style="color:var(--gold)">${S.team.replace(/[<>&]/g,'')}</b> hat das Institut des Professor Eulenberg lebend verlassen.</p>
+    <div class="rank">${rank}</div>
+    <div class="stats"><div><b>${mmss(total)}</b><span>Zeit inkl. Hinweise</span></div><div><b>${S.hints}</b><span>Hinweise</span></div><div><b>${S.errors}</b><span>Fehlversuche</span></div></div>
+    ${S.overtime?'<p style="color:var(--red);font-size:.9rem">Die Kerze war bereits erloschen – das Zeitlimit wurde überschritten.</p>':''}
+    <ul class="bpe-list">${ROOMS.map(R=>`<li>BPE ${R.bpe} · ${R.name}: ${R.topic}</li>`).join('')}</ul>
+    <div class="pz-actions" style="justify-content:center"><button class="btn" id="b-sol">Alle Lösungswege</button><button class="btn ghost" id="b-again">Noch einmal spielen</button></div></div>`;
+  $('#b-sol').onclick=teacherView;$('#b-again').onclick=()=>location.reload();
+  NR.say(['Das schwere Tor öffnet sich knarrend.','Ihr habt das Vermächtnis des Professors entschlüsselt.','Zwei Komma sieben eins acht zwei acht. Die Eulersche Zahl. Die Basis allen natürlichen Wachstums.','Ihr seid frei. Vorerst.']);
+}
+
+/* Overlay & Lehrkraft-Übersicht */
+function overlay(h){const o=$('#overlay');o.innerHTML=h;o.classList.add('show');}
+function closeOverlay(){$('#overlay').classList.remove('show');}
+function teacherView(){
+  overlay(`<div class="modal"><h2>Lösungsübersicht</h2><p style="color:var(--dim)">Escape Room »Das Vermächtnis des Professor Eulenberg« · BPE 4 Exponentialfunktionen und zugehörige Gleichungen</p>
+    ${ROOMS.map((R,i)=>`<h3>Kammer ${ROMAN[i]} – ${R.name} (BPE ${R.bpe}) · Splitter ${R.frag}</h3>${R.puzzles.map((p,k)=>`<div class="sol"><b>${k+1}. ${p.title}</b><br>${p.explain}</div>`).join('')}`).join('')}
+    <h3>Tresor</h3><div class="sol">Splitter 8 · 2 · 7 · 1 · 8 · 2 → Code <b>271828</b> (e ≈ 2,71828)</div>
+    <div class="pz-actions"><button class="btn" id="b-close">Schließen</button><button class="btn ghost" id="b-print">Drucken</button></div></div>`);
+  $('#b-close').onclick=closeOverlay;
+  $('#b-print').onclick=()=>{const w=window.open('','_blank');if(!w) return;w.document.write(`<html><head><meta charset="utf-8"><title>Lösungen</title><style>body{font-family:Georgia,serif;max-width:800px;margin:2rem auto;line-height:1.5}h3{border-bottom:1px solid #999}button{display:none}</style></head><body>${$('#overlay .modal').innerHTML}</body></html>`);w.document.close();w.print();};
+}
+/* Passwortschutz für die Lehrkraft-Übersicht (Prüfwert statt Klartext im Quelltext) */
+const pwHash=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h;};
+function askTeacherPassword(){
+  overlay(`<div class="modal" style="max-width:460px;text-align:center"><h2>Bereich für Lehrkräfte</h2>
+    <p style="color:var(--dim)">Bitte das Passwort eingeben, um die Lösungsübersicht anzuzeigen.</p>
+    <label class="field" style="justify-content:center"><input type="password" id="pw" autocomplete="off" style="width:220px" placeholder="Passwort"></label>
+    <div class="feedback" id="pw-fb"></div>
+    <div class="pz-actions" style="justify-content:center"><button class="btn" id="pw-ok">Öffnen</button><button class="btn ghost" id="pw-cancel">Abbrechen</button></div></div>`);
+  const inp=$('#pw');inp.focus();
+  const go=()=>{
+    if(pwHash(inp.value.trim())===201462510){teacherView();}
+    else{const f=$('#pw-fb');f.textContent='Falsches Passwort.';f.className='feedback bad';inp.value='';inp.classList.add('bad');inp.focus();AU.error();}
+  };
+  $('#pw-ok').onclick=go;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter') go();if(e.key==='Escape') closeOverlay();});
+  $('#pw-cancel').onclick=closeOverlay;
+}
+$('#b-teacher').onclick=askTeacherPassword;
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'&&$('#overlay .modal')) closeOverlay();});
+</script>
+</body>
+</html>
